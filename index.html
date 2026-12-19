@@ -199,11 +199,11 @@ let recaptchaVerifier = null;
 let liveRoom = null;
 let micEnabled = true;
 
-const statusBox = document.getElementById("status");
-const signoutButton = document.getElementById("logoutButton");
-const voiceControls = document.getElementById("voiceControls");
-const voiceStatus = document.getElementById("voiceStatus");
-const micButton = document.getElementById("micButton");
+const statusBox = document.getElementById("auth-status");
+const signoutButton = document.getElementById("signout-btn");
+const voiceControls = document.getElementById("voice-controls");
+const voiceStatus = document.getElementById("voice-status");
+const micButton = document.getElementById("mic-btn");
 
 function showStatus(message) {
   if (statusBox) statusBox.textContent = message;
