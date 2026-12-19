@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -10,100 +9,33 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- font-family:Arial,sans-serif;
- color:#fff;
+ margin:0;font-family:Arial,sans-serif;color:#fff;
  background:linear-gradient(160deg,#090d20,#211344,#101a38);
  min-height:100vh;
 }
-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:20px;
- border-bottom:1px solid #ffffff20;
-}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid #ffffff20}
 .logo{font-size:20px;font-weight:bold;color:#c7a9ff}
-.lang{
- background:#ffffff18;
- border:1px solid #ffffff30;
- color:white;
- border-radius:20px;
- padding:9px 13px;
-}
+.lang{background:#ffffff18;border:1px solid #ffffff30;color:white;border-radius:20px;padding:9px 13px}
 main{max-width:600px;margin:auto;padding:20px}
-.hero{
- text-align:center;
- padding:28px 12px;
- background:linear-gradient(135deg,#5933a0,#24245a);
- border-radius:24px;
- margin-top:12px;
- box-shadow:0 12px 35px #0005;
-}
+.hero{text-align:center;padding:28px 12px;background:linear-gradient(135deg,#5933a0,#24245a);border-radius:24px;margin-top:12px;box-shadow:0 12px 35px #0005}
 .mic{font-size:55px}
 .hero h1{font-size:29px;margin:12px 0}
 .hero p{color:#e0d8f7;line-height:1.6}
-.btn{
- width:100%;
- padding:15px;
- border:0;
- border-radius:14px;
- font-size:16px;
- font-weight:bold;
- margin-top:12px;
- cursor:pointer;
-}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:bold;margin-top:12px;cursor:pointer}
 .google{background:white;color:#222}
 .phone{background:#a77bff;color:#fff}
 h2{font-size:21px;margin-top:28px}
-.room{
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:17px;
- margin:13px 0;
- background:#ffffff12;
- border:1px solid #ffffff20;
- border-radius:17px;
-}
+.room{display:flex;align-items:center;justify-content:space-between;padding:17px;margin:13px 0;background:#ffffff12;border:1px solid #ffffff20;border-radius:17px}
 .room-info{display:flex;align-items:center;gap:13px}
 .room-icon{font-size:29px}
-.room small{
- display:block;
- color:#c8bfdc;
- margin-top:6px;
-}
-.join{
- background:#8658ef;
- color:white;
- border:0;
- padding:11px 16px;
- border-radius:20px;
- font-weight:bold;
-}
-.info{
- text-align:center;
- color:#c9c0df;
- font-size:13px;
- margin:24px 0;
-}
-nav{
- position:fixed;
- bottom:0;
- left:0;
- right:0;
- display:flex;
- justify-content:space-around;
- background:#100d27;
- border-top:1px solid #ffffff20;
- padding:14px 5px;
-}
-nav button{
- background:none;
- border:0;
- color:#d8c9ff;
- font-size:13px;
-}
+.room small{display:block;color:#c8bfdc;margin-top:6px}
+.join{background:#8658ef;color:white;border:0;padding:11px 16px;border-radius:20px;font-weight:bold}
+.info{text-align:center;color:#c9c0df;font-size:13px;margin:24px 0}
+#auth-status{font-size:14px;color:#e4d8ff;margin-top:15px;overflow-wrap:anywhere}
+#recaptcha-container{display:flex;justify-content:center;margin-top:12px}
+#signout-btn{display:none;background:#ffffff20;color:white;border:1px solid #ffffff50;border-radius:12px;padding:10px 18px;margin-top:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#100d27;border-top:1px solid #ffffff20;padding:14px 5px}
+nav button{background:none;border:0;color:#d8c9ff;font-size:13px}
 footer{height:70px}
 </style>
 </head>
@@ -118,31 +50,33 @@ footer{height:70px}
   <div class="mic">🎙️</div>
   <h1 id="welcome">LAKA-তে স্বাগতম!</h1>
   <p id="subtitle">বন্ধু বানান, কথা বলুন, আনন্দ ভাগ করুন।</p>
+
   <button class="btn google" onclick="googleLogin()">🌐 Continue with Google</button>
   <button class="btn phone" onclick="phoneLogin()">📱 ফোন নম্বর দিয়ে লগইন</button>
+
+  <div id="recaptcha-container"></div>
+  <div id="auth-status">লগইন করতে Google অথবা ফোন নম্বর ব্যবহার করুন।</div>
+  <button id="signout-btn" onclick="logout()">লগআউট</button>
  </section>
 
  <h2>🔥 জনপ্রিয় ভয়েস রুম</h2>
 
  <div class="room">
-  <div class="room-info">
-   <div class="room-icon">🌍</div>
+  <div class="room-info"><div class="room-icon">🌍</div>
    <div>Global Friends<small>বিশ্বজুড়ে বন্ধুদের আড্ডা</small></div>
   </div>
   <button class="join" onclick="join('Global Friends')">JOIN</button>
  </div>
 
  <div class="room">
-  <div class="room-info">
-   <div class="room-icon">🎵</div>
+  <div class="room-info"><div class="room-icon">🎵</div>
    <div>Music & Chill<small>গান ও গল্পের আসর</small></div>
   </div>
   <button class="join" onclick="join('Music & Chill')">JOIN</button>
  </div>
 
  <div class="room">
-  <div class="room-info">
-   <div class="room-icon">💚</div>
+  <div class="room-info"><div class="room-icon">💚</div>
    <div>Bangla Adda<small>বাংলায় মনের কথা বলুন</small></div>
   </div>
   <button class="join" onclick="join('Bangla Adda')">JOIN</button>
@@ -154,7 +88,7 @@ footer{height:70px}
 
 <nav>
  <button onclick="alert('Home')">🏠<br>Home</button>
- <button onclick="alert('Voice Room সার্ভার এখনো সেটআপ হয়নি')">🎙️<br>Voice Room</button>
+ <button onclick="alert('লাইভ ভয়েস রুমের সার্ভার এখনো সেটআপ হয়নি')">🎙️<br>Voice Room</button>
  <button onclick="alert('Profile')">👤<br>Profile</button>
 </nav>
 
@@ -164,26 +98,126 @@ let english=false;
 function changeLang(){
  english=!english;
  document.querySelector('.lang').innerText=english?'EN ⇄ বাংলা':'বাংলা ⇄ EN';
- document.getElementById('welcome').innerText=
- english?'Welcome to LAKA!':'LAKA-তে স্বাগতম!';
- document.getElementById('subtitle').innerText=
- english?'Make friends, talk and share happiness.':'বন্ধু বানান, কথা বলুন, আনন্দ ভাগ করুন।';
-}
-
-function googleLogin(){
- alert('Google Login চালু করতে Firebase সেটআপ করতে হবে।');
-}
-
-function phoneLogin(){
- let number=prompt('আপনার ফোন নম্বর লিখুন:');
- if(number){
-  alert('নম্বর গ্রহণ করা হয়েছে। আসল OTP চালু করতে Firebase সেটআপ করতে হবে।');
- }
+ document.getElementById('welcome').innerText=english?'Welcome to LAKA!':'LAKA-তে স্বাগতম!';
+ document.getElementById('subtitle').innerText=english?'Make friends, talk and share happiness.':'বন্ধু বানান, কথা বলুন, আনন্দ ভাগ করুন।';
 }
 
 function join(name){
  alert(name+' রুমে স্বাগতম! লাইভ ভয়েস চালু করতে সার্ভার সেটআপ বাকি আছে।');
 }
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+ getAuth,
+ GoogleAuthProvider,
+ signInWithPopup,
+ RecaptchaVerifier,
+ signInWithPhoneNumber,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAuVy6_pxTRDdBtPReBBsAlp_9HwhMrbJI",
+ authDomain: "laka-voice-chat.firebaseapp.com",
+ databaseURL: "https://laka-voice-chat-default-rtdb.firebaseio.com",
+ projectId: "laka-voice-chat",
+ storageBucket: "laka-voice-chat.firebasestorage.app",
+ messagingSenderId: "852839899421",
+ appId: "1:852839899421:web:58df4ba5b0bea9a494c1f4",
+ measurementId: "G-0Q8SSQ6YC4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+const statusBox = document.getElementById("auth-status");
+const signoutButton = document.getElementById("signout-btn");
+
+function showStatus(message){
+ statusBox.textContent = message;
+}
+
+onAuthStateChanged(auth, (user) => {
+ if(user){
+  showStatus("স্বাগতম, " + (user.displayName || user.phoneNumber || user.email || "LAKA সদস্য") + "!");
+  signoutButton.style.display = "inline-block";
+ }else{
+  showStatus("লগইন করতে Google অথবা ফোন নম্বর ব্যবহার করুন।");
+  signoutButton.style.display = "none";
+ }
+});
+
+window.googleLogin = async function(){
+ try{
+  showStatus("Google Login হচ্ছে...");
+  await signInWithPopup(auth, googleProvider);
+  showStatus("Google Login সফল হয়েছে!");
+ }catch(error){
+  console.error(error);
+  showStatus("Google Login হয়নি: " + error.message);
+ }
+};
+
+window.phoneLogin = async function(){
+ const number = prompt("দেশের কোডসহ ফোন নম্বর লিখুন। উদাহরণ: +9665XXXXXXXX");
+ if(!number) return;
+
+ if(!/^\+[1-9]\d{7,14}$/.test(number.trim())){
+  alert("সঠিক আন্তর্জাতিক ফরম্যাটে নম্বর লিখুন। যেমন +9665XXXXXXXX");
+  return;
+ }
+
+ try{
+  showStatus("reCAPTCHA যাচাই হচ্ছে...");
+  if(recaptchaVerifier){
+   recaptchaVerifier.clear();
+   recaptchaVerifier = null;
+  }
+
+  recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+   size: "normal"
+  });
+
+  showStatus("ফোনে OTP পাঠানো হচ্ছে...");
+  confirmationResult = await signInWithPhoneNumber(
+   auth,
+   number.trim(),
+   recaptchaVerifier
+  );
+
+  const code = prompt("আপনার ফোনে আসা ৬ সংখ্যার OTP লিখুন:");
+  if(!code) return;
+
+  showStatus("OTP যাচাই হচ্ছে...");
+  await confirmationResult.confirm(code.trim());
+  confirmationResult = null;
+  showStatus("ফোন নম্বর দিয়ে Login সফল হয়েছে!");
+
+ }catch(error){
+  console.error(error);
+  showStatus("Login হয়নি: " + error.message);
+  if(recaptchaVerifier){
+   recaptchaVerifier.clear();
+   recaptchaVerifier = null;
+  }
+ }
+};
+
+window.logout = async function(){
+ try{
+  await signOut(auth);
+  showStatus("আপনি লগআউট করেছেন।");
+ }catch(error){
+  showStatus("লগআউট হয়নি: " + error.message);
+ }
+};
 </script>
 </body>
 </html>
