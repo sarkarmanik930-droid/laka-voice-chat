@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -6,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#100d27">
 <title>LAKA VOICE CHAT</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -13,32 +15,75 @@ body{
  background:linear-gradient(160deg,#090d20,#211344,#101a38);
  min-height:100vh;
 }
-header{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid #ffffff20}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:20px;border-bottom:1px solid #ffffff20
+}
 .logo{font-size:20px;font-weight:bold;color:#c7a9ff}
-.lang{background:#ffffff18;border:1px solid #ffffff30;color:white;border-radius:20px;padding:9px 13px}
+.lang{
+ background:#ffffff18;border:1px solid #ffffff30;
+ color:white;border-radius:20px;padding:9px 13px
+}
 main{max-width:600px;margin:auto;padding:20px}
-.hero{text-align:center;padding:28px 12px;background:linear-gradient(135deg,#5933a0,#24245a);border-radius:24px;margin-top:12px;box-shadow:0 12px 35px #0005}
+.hero{
+ text-align:center;padding:28px 12px;
+ background:linear-gradient(135deg,#5933a0,#24245a);
+ border-radius:24px;margin-top:12px;
+ box-shadow:0 12px 35px #0005
+}
 .mic{font-size:55px}
 .hero h1{font-size:29px;margin:12px 0}
 .hero p{color:#e0d8f7;line-height:1.6}
-.btn{width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:bold;margin-top:12px;cursor:pointer}
+.btn{
+ width:100%;padding:15px;border:0;border-radius:14px;
+ font-size:16px;font-weight:bold;margin-top:12px;cursor:pointer
+}
 .google{background:white;color:#222}
 .phone{background:#a77bff;color:#fff}
 h2{font-size:21px;margin-top:28px}
-.room{display:flex;align-items:center;justify-content:space-between;padding:17px;margin:13px 0;background:#ffffff12;border:1px solid #ffffff20;border-radius:17px}
+.room{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:17px;margin:13px 0;background:#ffffff12;
+ border:1px solid #ffffff20;border-radius:17px
+}
 .room-info{display:flex;align-items:center;gap:13px}
 .room-icon{font-size:29px}
 .room small{display:block;color:#c8bfdc;margin-top:6px}
-.join{background:#8658ef;color:white;border:0;padding:11px 16px;border-radius:20px;font-weight:bold}
+.join{
+ background:#8658ef;color:white;border:0;padding:11px 16px;
+ border-radius:20px;font-weight:bold
+}
 .info{text-align:center;color:#c9c0df;font-size:13px;margin:24px 0}
-#auth-status{font-size:14px;color:#e4d8ff;margin-top:15px;overflow-wrap:anywhere}
+#auth-status,#voice-status{
+ font-size:14px;color:#e4d8ff;margin-top:15px;
+ overflow-wrap:anywhere;line-height:1.5
+}
 #recaptcha-container{display:flex;justify-content:center;margin-top:12px}
-#signout-btn{display:none;background:#ffffff20;color:white;border:1px solid #ffffff50;border-radius:12px;padding:10px 18px;margin-top:12px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#100d27;border-top:1px solid #ffffff20;padding:14px 5px}
+#signout-btn{
+ display:none;background:#ffffff20;color:white;
+ border:1px solid #ffffff50;border-radius:12px;
+ padding:10px 18px;margin-top:12px
+}
+#voice-controls{
+ display:none;background:#ffffff12;border:1px solid #ffffff30;
+ border-radius:18px;padding:18px;margin-top:18px;text-align:center
+}
+.voice-btn{
+ padding:12px 18px;border:0;border-radius:12px;
+ margin:8px;font-weight:bold;cursor:pointer
+}
+#mic-btn{background:#a77bff;color:white}
+#leave-btn{background:#e74c3c;color:white}
+nav{
+ position:fixed;bottom:0;left:0;right:0;display:flex;
+ justify-content:space-around;background:#100d27;
+ border-top:1px solid #ffffff20;padding:14px 5px
+}
 nav button{background:none;border:0;color:#d8c9ff;font-size:13px}
 footer{height:70px}
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">🎙 LAKA VOICE CHAT</div>
@@ -62,25 +107,35 @@ footer{height:70px}
  <h2>🔥 জনপ্রিয় ভয়েস রুম</h2>
 
  <div class="room">
-  <div class="room-info"><div class="room-icon">🌍</div>
+  <div class="room-info">
+   <div class="room-icon">🌍</div>
    <div>Global Friends<small>বিশ্বজুড়ে বন্ধুদের আড্ডা</small></div>
   </div>
   <button class="join" onclick="join('Global Friends')">JOIN</button>
  </div>
 
  <div class="room">
-  <div class="room-info"><div class="room-icon">🎵</div>
+  <div class="room-info">
+   <div class="room-icon">🎵</div>
    <div>Music & Chill<small>গান ও গল্পের আসর</small></div>
   </div>
   <button class="join" onclick="join('Music & Chill')">JOIN</button>
  </div>
 
  <div class="room">
-  <div class="room-info"><div class="room-icon">💚</div>
+  <div class="room-info">
+   <div class="room-icon">💚</div>
    <div>Bangla Adda<small>বাংলায় মনের কথা বলুন</small></div>
   </div>
   <button class="join" onclick="join('Bangla Adda')">JOIN</button>
  </div>
+
+ <section id="voice-controls">
+  <h2 id="current-room">ভয়েস রুম</h2>
+  <div id="voice-status">রুমের অবস্থা</div>
+  <button class="voice-btn" id="mic-btn" onclick="toggleMic()">🎤 মাইক বন্ধ করুন</button>
+  <button class="voice-btn" id="leave-btn" onclick="leaveRoom()">রুম থেকে বের হন</button>
+ </section>
 
  <div class="info">🌐 LAKA VOICE CHAT • GLOBAL COMMUNITY</div>
  <footer></footer>
@@ -88,7 +143,7 @@ footer{height:70px}
 
 <nav>
  <button onclick="alert('Home')">🏠<br>Home</button>
- <button onclick="alert('লাইভ ভয়েস রুমের সার্ভার এখনো সেটআপ হয়নি')">🎙️<br>Voice Room</button>
+ <button onclick="document.getElementById('voice-controls').scrollIntoView()">🎙️<br>Voice Room</button>
  <button onclick="alert('Profile')">👤<br>Profile</button>
 </nav>
 
@@ -98,17 +153,17 @@ let english=false;
 function changeLang(){
  english=!english;
  document.querySelector('.lang').innerText=english?'EN ⇄ বাংলা':'বাংলা ⇄ EN';
- document.getElementById('welcome').innerText=english?'Welcome to LAKA!':'LAKA-তে স্বাগতম!';
- document.getElementById('subtitle').innerText=english?'Make friends, talk and share happiness.':'বন্ধু বানান, কথা বলুন, আনন্দ ভাগ করুন।';
-}
-
-function join(name){
- alert(name+' রুমে স্বাগতম! লাইভ ভয়েস চালু করতে সার্ভার সেটআপ বাকি আছে।');
+ document.getElementById('welcome').innerText=
+  english?'Welcome to LAKA!':'LAKA-তে স্বাগতম!';
+ document.getElementById('subtitle').innerText=
+  english?'Make friends, talk and share happiness.':
+  'বন্ধু বানান, কথা বলুন, আনন্দ ভাগ করুন।';
 }
 </script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
 import {
  getAuth,
  GoogleAuthProvider,
@@ -119,8 +174,12 @@ import {
  signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
+import { Room, RoomEvent } from "https://esm.sh/livekit-client@2.15.6";
+
+const TOKEN_SERVER = "https://laka-voice.mdmaniksarkar999.workers.dev";
+
 const firebaseConfig = {
- apiKey: "AIzaSyAuVy6_pxTRDdBtPReBBsAlp_9HwhMrbJI",
+ apiKey: "AIzaSyAuVy6_pxTRDdBtPReBBsAlp9_9HwhMrbJI",
  authDomain: "laka-voice-chat.firebaseapp.com",
  databaseURL: "https://laka-voice-chat-default-rtdb.firebaseio.com",
  projectId: "laka-voice-chat",
@@ -136,9 +195,14 @@ const googleProvider = new GoogleAuthProvider();
 
 let confirmationResult = null;
 let recaptchaVerifier = null;
+let liveRoom = null;
+let micEnabled = true;
 
 const statusBox = document.getElementById("auth-status");
 const signoutButton = document.getElementById("signout-btn");
+const voiceControls = document.getElementById("voice-controls");
+const voiceStatus = document.getElementById("voice-status");
+const micButton = document.getElementById("mic-btn");
 
 function showStatus(message){
  statusBox.textContent = message;
@@ -146,7 +210,8 @@ function showStatus(message){
 
 onAuthStateChanged(auth, (user) => {
  if(user){
-  showStatus("স্বাগতম, " + (user.displayName || user.phoneNumber || user.email || "LAKA সদস্য") + "!");
+  showStatus("স্বাগতম, " +
+   (user.displayName || user.phoneNumber || user.email || "LAKA সদস্য") + "!");
   signoutButton.style.display = "inline-block";
  }else{
   showStatus("লগইন করতে Google অথবা ফোন নম্বর ব্যবহার করুন।");
@@ -176,6 +241,7 @@ window.phoneLogin = async function(){
 
  try{
   showStatus("reCAPTCHA যাচাই হচ্ছে...");
+
   if(recaptchaVerifier){
    recaptchaVerifier.clear();
    recaptchaVerifier = null;
@@ -186,10 +252,9 @@ window.phoneLogin = async function(){
   });
 
   showStatus("ফোনে OTP পাঠানো হচ্ছে...");
+
   confirmationResult = await signInWithPhoneNumber(
-   auth,
-   number.trim(),
-   recaptchaVerifier
+   auth, number.trim(), recaptchaVerifier
   );
 
   const code = prompt("আপনার ফোনে আসা ৬ সংখ্যার OTP লিখুন:");
@@ -212,11 +277,122 @@ window.phoneLogin = async function(){
 
 window.logout = async function(){
  try{
+  if(liveRoom) await window.leaveRoom();
   await signOut(auth);
   showStatus("আপনি লগআউট করেছেন।");
  }catch(error){
   showStatus("লগআউট হয়নি: " + error.message);
  }
+};
+
+function attachRemoteAudio(track){
+ const element = track.attach();
+ element.autoplay = true;
+ element.style.display = "none";
+ document.body.appendChild(element);
+}
+
+function removeRemoteAudio(track){
+ track.detach().forEach(element => element.remove());
+}
+
+window.join = async function(roomName){
+ if(!auth.currentUser){
+  alert("প্রথমে Google অথবা ফোন নম্বর দিয়ে লগইন করুন।");
+  return;
+ }
+
+ if(liveRoom){
+  alert("আপনি ইতিমধ্যে একটি রুমে আছেন। আগে রুম থেকে বের হন।");
+  return;
+ }
+
+ try{
+  voiceControls.style.display = "block";
+  document.getElementById("current-room").textContent = roomName;
+  voiceStatus.textContent = "নিরাপদ Token নেওয়া হচ্ছে...";
+
+  const idToken = await auth.currentUser.getIdToken(true);
+
+  const response = await fetch(TOKEN_SERVER + "/token", {
+   method: "POST",
+   headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + idToken
+   },
+   body: JSON.stringify({ room: roomName })
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Token পাওয়া যায়নি");
+  }
+
+  voiceStatus.textContent = "ভয়েস রুমে সংযোগ হচ্ছে...";
+
+  const room = new Room();
+  liveRoom = room;
+
+  room.on(RoomEvent.TrackSubscribed, (track) => {
+   if(track.kind === "audio"){
+    attachRemoteAudio(track);
+   }
+  });
+
+  room.on(RoomEvent.TrackUnsubscribed, (track) => {
+   removeRemoteAudio(track);
+  });
+
+  room.on(RoomEvent.Disconnected, () => {
+   liveRoom = null;
+   voiceControls.style.display = "none";
+   voiceStatus.textContent = "সংযোগ বিচ্ছিন্ন হয়েছে।";
+  });
+
+  await room.connect(data.serverUrl, data.token);
+
+  await room.localParticipant.setMicrophoneEnabled(true);
+  micEnabled = true;
+  micButton.textContent = "🎤 মাইক বন্ধ করুন";
+
+  voiceStatus.textContent = "রুমে যুক্ত হয়েছেন! এখন কথা বলতে পারবেন।";
+
+ }catch(error){
+  console.error(error);
+  voiceStatus.textContent = "রুমে ঢোকা যায়নি: " + error.message;
+  if(liveRoom){
+   await liveRoom.disconnect();
+   liveRoom = null;
+  }
+ }
+};
+
+window.toggleMic = async function(){
+ if(!liveRoom) return;
+
+ try{
+  micEnabled = !micEnabled;
+  await liveRoom.localParticipant.setMicrophoneEnabled(micEnabled);
+  micButton.textContent = micEnabled ?
+   "🎤 মাইক বন্ধ করুন" : "🔇 মাইক চালু করুন";
+  voiceStatus.textContent = micEnabled ?
+   "মাইক চালু আছে। কথা বলতে পারেন।" :
+   "মাইক বন্ধ আছে।";
+ }catch(error){
+  micEnabled = !micEnabled;
+  voiceStatus.textContent = "মাইক্রোফোনে সমস্যা: " + error.message;
+ }
+};
+
+window.leaveRoom = async function(){
+ if(liveRoom){
+  const room = liveRoom;
+  liveRoom = null;
+  await room.disconnect();
+ }
+ voiceControls.style.display = "none";
+ voiceStatus.textContent = "আপনি রুম থেকে বের হয়েছেন।";
 };
 </script>
 </body>
