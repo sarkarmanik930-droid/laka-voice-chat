@@ -190,3 +190,162 @@ const firebaseConfig = {
  appId: "1:363684242832:web:f9c778f18fdd18f62f3f15",
  measurementId: "G-3CK47CR03L"
 };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+
+let confirmationResult = null;
+let recaptchaVerifier = null;
+let liveRoom = null;
+let micEnabled = true;
+
+const statusBox = document.getElementById("status");
+const signoutButton = document.getElementById("logoutButton");
+const voiceControls = document.getElementById("voiceControls");
+const voiceStatus = document.getElementById("voiceStatus");
+const micButton = document.getElementById("micButton");
+
+function showStatus(message) {
+  if (statusBox) statusBox.textContent = message;
+}
+
+onAuthStateChanged(auth, (user) => {
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.textContent = user ? `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}` : "লগইন করুন";
+  if (signoutButton) signoutButton.style.display = user ? "inline-block" : "none";
+});
+
+window.googleLogin = async function () {
+  try {
+    await signInWithPopup(auth, googleProvider);
+    showStatus("Google লগইন সফল হয়েছে।");
+  } catch (error) {
+    showStatus("লগইন সমস্যা: " + error.message);
+  }
+};
+
+window.phoneLogin = async function () {
+  try {
+    if (!recaptchaVerifier) {
+      recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+        size: "normal"
+      });
+    }
+    const phone = prompt("দেশের কোডসহ ফোন নম্বর লিখুন, যেমন +9665XXXXXXXX:");
+    if (!phone) return;
+    confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+    const code = prompt("SMS-এ পাওয়া OTP কোড লিখুন:");
+    if (!code) return;
+    await confirmationResult.confirm(code);
+    showStatus("ফোন নম্বর দিয়ে লগইন সফল হয়েছে।");
+  } catch (error) {
+    showStatus("ফোন লগইন সমস্যা: " + error.message);
+    if (recaptchaVerifier) {
+      recaptchaVerifier.clear();
+      recaptchaVerifier = null;
+    }
+  }
+};
+
+window.logout = async function () {
+  try {
+    if (liveRoom) {
+      await liveRoom.disconnect();
+      liveRoom = null;
+    }
+    await signOut(auth);
+    showStatus("লগআউট হয়েছে।");
+  } catch (error) {
+    showStatus("লগআউট সমস্যা: " + error.message);
+  }
+};
+
+function attachAudio(track) {
+  const element = track.attach();
+  element.autoplay = true;
+  element.controls = false;
+  document.body.appendChild(element);
+}
+
+function removeAudio(track) {
+  track.detach().forEach(element => element.remove());
+}
+
+window.join = async function (roomName) {
+  try {
+    if (!auth.currentUser) {
+      showStatus("আগে লগইন করুন।");
+      return;
+    }
+
+    if (!roomName) {
+      roomName = prompt("রুমের নাম লিখুন:");
+      if (!roomName) return;
+    }
+
+    showStatus("রুমে যোগ হচ্ছে...");
+    const idToken = await auth.currentUser.getIdToken();
+
+    const response = await fetch(TOKEN_SERVER + "/token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify({ roomName })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Token পাওয়া যায়নি।");
+
+    liveRoom = new Room();
+
+    liveRoom.on(RoomEvent.TrackSubscribed, (track) => {
+      if (track.kind === "audio") attachAudio(track);
+    });
+
+    liveRoom.on(RoomEvent.TrackUnsubscribed, (track) => {
+      if (track.kind === "audio") removeAudio(track);
+    });
+
+    liveRoom.on(RoomEvent.Disconnected, () => {
+      showStatus("রুম থেকে বিচ্ছিন্ন হয়েছেন।");
+      liveRoom = null;
+    });
+
+    await liveRoom.connect(data.serverUrl, data.token);
+    await liveRoom.localParticipant.setMicrophoneEnabled(true);
+
+    micEnabled = true;
+    if (voiceControls) voiceControls.style.display = "block";
+    if (voiceStatus) voiceStatus.textContent = "রুমে যুক্ত হয়েছেন।";
+    if (micButton) micButton.textContent = "মাইক বন্ধ করুন";
+    showStatus("ভয়েস রুম চালু হয়েছে।");
+  } catch (error) {
+    showStatus("রুমে যোগ দিতে সমস্যা: " + error.message);
+  }
+};
+
+window.toggleMic = async function () {
+  try {
+    if (!liveRoom) return;
+    micEnabled = !micEnabled;
+    await liveRoom.localParticipant.setMicrophoneEnabled(micEnabled);
+    if (micButton) micButton.textContent = micEnabled ? "মাইক বন্ধ করুন" : "মাইক চালু করুন";
+  } catch (error) {
+    showStatus("মাইক সমস্যা: " + error.message);
+  }
+};
+
+window.leaveRoom = async function () {
+  if (liveRoom) {
+    await liveRoom.disconnect();
+    liveRoom = null;
+  }
+  if (voiceControls) voiceControls.style.display = "none";
+  showStatus("রুম ছেড়েছেন।");
+};
+</script>
+</body>
+</html>
+
