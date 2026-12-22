@@ -451,7 +451,7 @@ if (user) {
 if (friendsSection) {
   friendsSection.style.display = user ? "block" : "none";
 }
-
+console.log("Friends section:", friendsSection, "User:", user);
 if (user) {
   loadMyProfile(user);
 loadFriendRequests();
