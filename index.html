@@ -371,6 +371,55 @@ console.log("Friend request data:", user.uid, toUid);
     alert("সমস্যা: " + error.message);
   }
 };
+window.loadFriendRequests = async function () {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) return;
+
+    friendRequests.textContent = "লোড হচ্ছে...";
+
+    const q = query(
+      collection(db, "friendRequests"),
+      where("toUid", "==", user.uid),
+      where("status", "==", "pending")
+    );
+
+    const result = await getDocs(q);
+
+    friendRequests.textContent = "";
+
+    if (result.empty) {
+      friendRequests.textContent = "নতুন Friend Request নেই।";
+      return;
+    }
+
+    result.forEach((item) => {
+      const data = item.data();
+
+      const card = document.createElement("div");
+      card.style.cssText =
+        "background:#ffffff18;padding:14px;margin-top:10px;border-radius:12px";
+
+      const name = document.createElement("p");
+      name.textContent = "নাম: " + data.fromName;
+
+      const accept = document.createElement("button");
+      accept.textContent = "Accept";
+      accept.onclick = () => acceptFriendRequest(item.id);
+
+      const reject = document.createElement("button");
+      reject.textContent = "Reject";
+      reject.onclick = () => rejectFriendRequest(item.id);
+
+      card.append(name, accept, reject);
+      friendRequests.appendChild(card);
+    });
+
+  } catch (error) {
+    friendRequests.textContent = "সমস্যা: " + error.message;
+  }
+};
 onAuthStateChanged(auth, (user) => {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.textContent = user ? `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}` : "লগইন করুন";
