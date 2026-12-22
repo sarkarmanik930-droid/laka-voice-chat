@@ -339,6 +339,42 @@ window.searchFriend = async function () {
     searchResults.textContent = "সমস্যা: " + error.message;
   }
 };
+window.sendFriendRequest = async function (toUid) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      alert("আগে লগইন করুন।");
+      return;
+    }
+
+    if (user.uid === toUid) {
+      alert("নিজেকে Friend Request পাঠানো যাবে না।");
+      return;
+    }
+
+    const requestId = user.uid + "_" + toUid;
+    const requestRef = doc(db, "friendRequests", requestId);
+    const oldRequest = await getDoc(requestRef);
+
+    if (oldRequest.exists()) {
+      alert("এই Friend Request আগে থেকেই আছে।");
+      return;
+    }
+
+    await setDoc(requestRef, {
+      fromUid: user.uid,
+      toUid: toUid,
+      fromName: user.displayName || user.email || "User",
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+
+    alert("Friend Request পাঠানো হয়েছে!");
+  } catch (error) {
+    alert("সমস্যা: " + error.message);
+  }
+};
 onAuthStateChanged(auth, (user) => {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.textContent = user ? `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}` : "লগইন করুন";
