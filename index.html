@@ -355,12 +355,7 @@ window.sendFriendRequest = async function (toUid) {
 
     const requestId = user.uid + "_" + toUid;
     const requestRef = doc(db, "friendRequests", requestId);
-    const oldRequest = await getDoc(requestRef);
-
-    if (oldRequest.exists()) {
-      alert("এই Friend Request আগে থেকেই আছে।");
-      return;
-    }
+    
 
     await setDoc(requestRef, {
       fromUid: user.uid,
