@@ -356,7 +356,7 @@ window.sendFriendRequest = async function (toUid) {
     const requestId = user.uid + "_" + toUid;
     const requestRef = doc(db, "friendRequests", requestId);
     
-
+console.log("Friend request data:", user.uid, toUid);
     await setDoc(requestRef, {
       fromUid: user.uid,
       toUid: toUid,
