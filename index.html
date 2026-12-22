@@ -259,6 +259,13 @@ if (user) {
     console.error("Profile save error:", error);
   });
 }
+if (friendsSection) {
+  friendsSection.style.display = user ? "block" : "none";
+}
+
+if (user) {
+  loadMyProfile(user);
+}
   if (signoutButton) signoutButton.style.display = user ? "inline-block" : "none";
 });
 
