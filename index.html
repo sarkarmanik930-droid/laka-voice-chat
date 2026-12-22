@@ -218,6 +218,18 @@ function showStatus(message) {
 onAuthStateChanged(auth, (user) => {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.textContent = user ? `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}` : "লগইন করুন";
+if (user) {
+  setDoc(doc(db, "users", user.uid), {
+    uid: user.uid,
+    name: user.displayName || "",
+    email: user.email || "",
+    phone: user.phoneNumber || "",
+    photoURL: user.photoURL || "",
+    updatedAt: serverTimestamp()
+  }, { merge: true }).catch((error) => {
+    console.error("Profile save error:", error);
+  });
+}
   if (signoutButton) signoutButton.style.display = user ? "inline-block" : "none";
 });
 
