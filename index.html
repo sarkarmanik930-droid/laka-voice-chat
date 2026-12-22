@@ -420,6 +420,19 @@ window.loadFriendRequests = async function () {
     friendRequests.textContent = "সমস্যা: " + error.message;
   }
 };
+window.loadFriendRequests = async function () {
+  // আগের সম্পূর্ণ Friend Request কোড
+};  // এখানে loadFriendRequests শেষ
+
+
+// এই লাইনের নিচে নতুন কোড বসাবে
+window.acceptFriendRequest = async function (requestId) {
+  // Accept কোড
+};
+
+window.rejectFriendRequest = async function (requestId) {
+  // Reject কোড
+};
 onAuthStateChanged(auth, (user) => {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.textContent = user ? `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}` : "লগইন করুন";
