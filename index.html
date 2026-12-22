@@ -268,6 +268,77 @@ async function loadMyProfile(user) {
     myProfile.textContent = "Profile লোড হয়নি: " + error.message;
   }
 }
+window.searchFriend = async function () {
+  try {
+    const searchText = friendSearch.value.trim();
+
+    if (!searchText) {
+      searchResults.textContent = "নাম অথবা UID লিখুন।";
+      return;
+    }
+
+    if (!auth.currentUser) {
+      searchResults.textContent = "আগে লগইন করুন।";
+      return;
+    }
+
+    searchResults.textContent = "খোঁজা হচ্ছে...";
+
+    let users = [];
+
+    if (searchText.length > 100) {
+      searchResults.textContent = "সঠিক UID লিখুন।";
+      return;
+    }
+
+    const uidSnap = await getDoc(doc(db, "users", searchText));
+
+    if (uidSnap.exists()) {
+      users.push(uidSnap.data());
+    } else {
+      const q = query(
+        collection(db, "users"),
+        where("name", "==", searchText)
+      );
+
+      const result = await getDocs(q);
+      result.forEach(item => users.push(item.data()));
+    }
+
+    users = users.filter(u => u.uid !== auth.currentUser.uid);
+
+    searchResults.textContent = "";
+
+    if (users.length === 0) {
+      searchResults.textContent = "কোনো ব্যবহারকারী পাওয়া যায়নি।";
+      return;
+    }
+
+    users.forEach(u => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "background:#ffffff18;padding:14px;margin-top:10px;border-radius:12px";
+
+      const name = document.createElement("p");
+      name.textContent = "নাম: " + (u.name || "নেই");
+
+      const uid = document.createElement("p");
+      uid.textContent = "UID: " + u.uid;
+
+      const button = document.createElement("button");
+      button.textContent = "Send Friend Request";
+      button.className = "join";
+
+      button.onclick = () => sendFriendRequest(u.uid);
+
+      card.append(name, uid, button);
+      searchResults.appendChild(card);
+    });
+
+  } catch (error) {
+    searchResults.textContent = "সমস্যা: " + error.message;
+  }
+};
 onAuthStateChanged(auth, (user) => {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.textContent = user ? `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}` : "লগইন করুন";
