@@ -127,7 +127,25 @@ footer{height:70px}
   </div>
   <button class="join" onclick="join('Bangla Adda')">JOIN</button>
  </div>
+<section id="friends-section" style="display:none;background:#ffffff12;padding:18px;border-radius:18px;margin-top:20px">
 
+  <h2>👤 My Profile</h2>
+  <div id="my-profile"></div>
+
+  <h2>🔍 Find Friends</h2>
+  <input id="friend-search" placeholder="নাম অথবা UID লিখুন"
+  style="width:100%;padding:14px;border-radius:10px;border:0">
+
+  <button class="btn phone" onclick="searchFriend()">Search</button>
+  <div id="search-results"></div>
+
+  <h2>📩 Friend Requests</h2>
+  <div id="friend-requests"></div>
+
+  <h2>❤️ My Friends</h2>
+  <div id="my-friends"></div>
+
+</section>
  <section id="voice-controls">
   <h2 id="current-room">ভয়েস রুম</h2>
   <div id="voice-status">রুমের অবস্থা</div>
