@@ -371,56 +371,73 @@ console.log("Friend request data:", user.uid, toUid);
     alert("সমস্যা: " + error.message);
   }
 };
-window.loadFriendRequests = async function () {
+
+window.loadMyFriends = async function () {
   try {
     const user = auth.currentUser;
 
     if (!user) return;
 
-    friendRequests.textContent = "লোড হচ্ছে...";
+    myFriends.textContent = "Loading...";
 
-    const q = query(
-      collection(db, "friendRequests"),
-      where("toUid", "==", user.uid),
-      where("status", "==", "pending")
+    const q1 = query(
+      collection(db, "friends"),
+      where("user1", "==", user.uid)
     );
 
-    const result = await getDocs(q);
+    const q2 = query(
+      collection(db, "friends"),
+      where("user2", "==", user.uid)
+    );
 
-    friendRequests.textContent = "";
+    const [result1, result2] = await Promise.all([
+      getDocs(q1),
+      getDocs(q2)
+    ]);
 
-    if (result.empty) {
-      friendRequests.textContent = "নতুন Friend Request নেই।";
+    const friendIds = new Set();
+
+    result1.forEach(item => {
+      friendIds.add(item.data().user2);
+    });
+
+    result2.forEach(item => {
+      friendIds.add(item.data().user1);
+    });
+
+    myFriends.textContent = "";
+
+    if (friendIds.size === 0) {
+      myFriends.textContent = "No friends yet.";
       return;
     }
 
-    result.forEach((item) => {
-      const data = item.data();
+    for (const friendId of friendIds) {
+      const profileSnap = await getDoc(
+        doc(db, "users", friendId)
+      );
+
+      if (!profileSnap.exists()) continue;
+
+      const profile = profileSnap.data();
 
       const card = document.createElement("div");
       card.style.cssText =
         "background:#ffffff18;padding:14px;margin-top:10px;border-radius:12px";
 
       const name = document.createElement("p");
-      name.textContent = "নাম: " + data.fromName;
+      name.textContent = "Name: " + (profile.name || "User");
 
-      const accept = document.createElement("button");
-      accept.textContent = "Accept";
-      accept.onclick = () => window.acceptFriendRequest(item.id);
-
-      const reject = document.createElement("button");
-      reject.textContent = "Reject";
-      reject.onclick = () => window.rejectFriendRequest(item.id);
-
-      card.append(name, accept, reject);
-      friendRequests.appendChild(card);
-    });
+      card.appendChild(name);
+      myFriends.appendChild(card);
+    }
 
   } catch (error) {
-    friendRequests.textContent = "সমস্যা: " + error.message;
+    myFriends.textContent = "Error: " + error.message;
   }
 };
 
+    
 
 window.acceptFriendRequest = async function (requestId) {
   try {
@@ -488,6 +505,7 @@ console.log("Friends section:", friendsSection, "User:", user);
 if (user) {
   loadMyProfile(user);
 loadFriendRequests();
+ loadMyFriends();
 }
   if (signoutButton) signoutButton.style.display = user ? "inline-block" : "none";
 });
