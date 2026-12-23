@@ -123,6 +123,18 @@ nav{
 }
 nav button{background:none;border:0;color:#d8c9ff;font-size:13px}
 footer{height:70px}
+ #dynamic-rooms{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+#dynamic-rooms .room{
+ min-width:0;
+ padding:12px;
+ border-radius:16px;
+ background:#21183d;
+}
 </style>
 </head>
 
@@ -147,7 +159,7 @@ footer{height:70px}
   <button id="signout-btn" onclick="logout()" style="display:inline-block !important; background:#ff4444; color:white; padding:12px 20px; border-radius:10px;">Sign Out</button>
  </section>
 
- <h2>🔥 জনপ্রিয় ভয়েস রুম</h2>
+ <h2>🔥 Popular Voice Rooms</h2>
 <div id="dynamic-rooms"></div>
  <div class="room">
   <div class="room-info">
