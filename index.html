@@ -246,7 +246,35 @@ let confirmationResult = null;
 let recaptchaVerifier = null;
 let liveRoom = null;
 let micEnabled = true;
+let currentRoomName = "";
 
+window.toggleRoomMenu = function() {
+  const menu = document.getElementById("room-menu");
+  menu.style.display =
+    menu.style.display === "none" ? "block" : "none";
+};
+
+window.shareRoom = async function() {
+  const roomName = currentRoomName || "LAKA Voice Room";
+  const shareData = {
+    title: "LAKA VOICE CHAT",
+    text: "Join my voice room: " + roomName,
+    url: window.location.href
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(
+        shareData.text + "\n" + shareData.url
+      );
+      alert("Room link copied!");
+    }
+  } catch (error) {
+    console.log("Share cancelled or unavailable.");
+  }
+};
 const statusBox = document.getElementById("auth-status");
 const signoutButton = document.getElementById("signout-btn");
 const friendsSection = document.getElementById("friends-section");
