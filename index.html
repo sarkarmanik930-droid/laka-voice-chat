@@ -864,14 +864,9 @@ window.leaveRoom = async function () {
       info.appendChild(icon);
       info.appendChild(details);
 
-      const button = document.createElement("button");
-      button.className = "join";
-      button.textContent = "JOIN";
-      button.onclick = () => join(room.name);
-
-      card.appendChild(info);
-card.appendChild(button);
-
+      card.style.cursor = "pointer";
+card.onclick = () => join(room.name);
+card.appendChild(info);
 if (auth.currentUser && room.createdBy === auth.currentUser.uid) {
   const renameButton = document.createElement("button");
   renameButton.textContent = "RENAME";
