@@ -613,6 +613,8 @@ function removeAudio(track) {
 }
 
 window.join = async function (roomName) {
+ currentRoomName = roomName;
+document.getElementById("current-room").textContent = roomName;
   try {
     if (!auth.currentUser) {
       showStatus("আগে লগইন করুন।");
