@@ -17,7 +17,51 @@ header{
  display:flex;justify-content:space-between;align-items:center;
  padding:20px;border-bottom:1px solid #ffffff20
 }
-.logo{font-size:20px;font-weight:bold;color:#c7a9ff}
+.top-menu{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:15px;
+ background:#100d27;
+ border-bottom:1px solid #ffffff20;
+ position:sticky;
+ top:0;
+ z-index:100;
+}
+
+.top-menu button{
+ border:0;
+ cursor:pointer;
+}
+
+.tab{
+ background:transparent;
+ color:#c8bfdc;
+ font-size:15px;
+ padding:10px 8px;
+}
+
+.tab.active{
+ color:#c7a9ff;
+ font-weight:bold;
+ border-bottom:2px solid #a77bff;
+}
+
+.add-room{
+ width:38px;
+ height:38px;
+ border-radius:12px;
+ background:#8658ef;
+ color:white;
+ font-size:27px;
+}
+
+.search-btn{
+ background:transparent;
+ color:white;
+ font-size:27px;
+}
 .lang{
  background:#ffffff18;border:1px solid #ffffff30;
  color:white;border-radius:20px;padding:9px 13px
@@ -83,11 +127,12 @@ footer{height:70px}
 </head>
 
 <body>
-<header>
- <div class="logo">🎙 LAKA VOICE CHAT</div>
- <button class="lang" onclick="changeLang()">বাংলা ⇄ EN</button>
+<header class="top-menu">
+ <button class="tab active" onclick="showHomeTab('popular')">Popular</button>
+ <button class="tab" onclick="showHomeTab('following')">Following</button>
+ <button class="add-room" onclick="openCreateRoom()">+</button>
+ <button class="search-btn" onclick="openSearch()">⌕</button>
 </header>
-
 <main>
  <section class="hero">
   <div class="mic">🎙️</div>
