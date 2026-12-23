@@ -146,6 +146,24 @@ footer{height:70px}
   <div id="my-friends"></div>
 
 </section>
+ <section id="create-room" style="background:#171326;padding:18px;border-radius:18px;margin-top:20px">
+  <h2>Create Voice Room</h2>
+
+  <input id="new-room-name" type="text"
+    placeholder="Room Name"
+    style="width:100%;padding:14px;margin:8px 0;border-radius:10px">
+
+  <textarea id="new-room-description"
+    placeholder="Room Description"
+    style="width:100%;padding:14px;margin:8px 0;border-radius:10px"></textarea>
+
+  <label>Room Photo</label>
+  <input id="new-room-photo" type="file" accept="image/*">
+
+  <p>Voice Seats: 9</p>
+
+  <button onclick="createVoiceRoom()">Create Room</button>
+ </section>
  <section id="voice-controls">
   <h2 id="current-room">ভয়েস রুম</h2>
   <div id="voice-status">রুমের অবস্থা</div>
