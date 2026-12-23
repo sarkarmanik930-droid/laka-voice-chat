@@ -266,6 +266,26 @@ function changeLang(){
   english?'Make friends, talk and share happiness.':
   'বন্ধু বানান, কথা বলুন, আনন্দ ভাগ করুন।';
 }
+ function showHomeTab(tab){
+ if(tab==='popular'){
+  document.querySelectorAll('.tab').forEach(btn=>btn.classList.remove('active'));
+  document.querySelectorAll('.tab')[0].classList.add('active');
+ }
+ if(tab==='following'){
+  document.querySelectorAll('.tab').forEach(btn=>btn.classList.remove('active'));
+  document.querySelectorAll('.tab')[1].classList.add('active');
+ }
+}
+
+function openCreateRoom(){
+ document.getElementById('create-room').scrollIntoView({
+  behavior:'smooth'
+ });
+}
+
+function openSearch(){
+ alert('Search feature coming soon!');
+}
 </script>
 
 <script type="module">
