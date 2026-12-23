@@ -422,28 +422,44 @@ window.loadFriendRequests = async function () {
 };
 
 
-
 window.acceptFriendRequest = async function (requestId) {
   try {
-    await updateDoc(doc(db, "friendRequests", requestId), {
+    const user = auth.currentUser;
+
+    if (!user) {
+      alert("Please login first.");
+      return;
+    }
+
+    const requestRef = doc(db, "friendRequests", requestId);
+    const requestSnap = await getDoc(requestRef);
+
+    if (!requestSnap.exists()) {
+      alert("Friend Request পাওয়া যায়নি।");
+      return;
+    }
+
+    const requestData = requestSnap.data();
+
+    if (requestData.toUid !== user.uid ||
+        requestData.status !== "pending") {
+      alert("এই Request গ্রহণ করা যাবে না।");
+      return;
+    }
+
+    await updateDoc(requestRef, {
       status: "accepted"
     });
 
-    alert("Friend Request গ্রহণ করা হয়েছে!");
-    window.loadFriendRequests();
-
-  } catch (error) {
-    alert("সমস্যা: " + error.message);
-  }
-};
-
-window.rejectFriendRequest = async function (requestId) {
-  try {
-    await updateDoc(doc(db, "friendRequests", requestId), {
-      status: "rejected"
+    await setDoc(doc(db, "friends", requestId), {
+      user1: user.uid,
+      user2: requestData.fromUid,
+      requestId: requestId,
+      createdAt: serverTimestamp()
     });
 
-    alert("Friend Request বাতিল করা হয়েছে!");
+    alert("Friend Request গ্রহণ করা হয়েছে!");
+
     window.loadFriendRequests();
 
   } catch (error) {
