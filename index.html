@@ -747,6 +747,31 @@ window.leaveRoom = async function () {
 }
 
 loadDynamicRooms();
+ window.renameVoiceRoom = async function(roomId, oldName) {
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("Please login first.");
+    return;
+  }
+
+  const newName = prompt("Enter new Room Name:", oldName);
+
+  if (!newName || !newName.trim()) return;
+
+  try {
+    await updateDoc(doc(db, "rooms", roomId), {
+      name: newName.trim()
+    });
+
+    alert("Room name updated successfully!");
+    loadDynamicRooms();
+
+  } catch (error) {
+    console.error(error);
+    alert("Rename failed: " + error.message);
+  }
+};
 </script>
 </body>
 </html>
