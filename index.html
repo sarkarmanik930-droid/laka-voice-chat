@@ -164,11 +164,6 @@ footer{height:70px}
 
   <button onclick="createVoiceRoom()">Create Room</button>
  </section>
-<section id="voice-controls">
-  <h2 id="current-room">ভয়েস রুম</h2>
-  <div id="voice-status">রুমের অবস্থা</div>
-  <button class="voice-btn" id="mic-btn" onclick="toggleMic()">🎤 মাইক বন্ধ করুন</button>
-  <button class="voice-btn" id="leave-btn" onclick="leaveRoom()">রুম থেকে বের হন</button>
 </section>
  <div class="info">🌐 LAKA VOICE CHAT • GLOBAL COMMUNITY</div>
  <footer></footer>
@@ -179,7 +174,41 @@ footer{height:70px}
  <button onclick="document.getElementById('voice-controls').scrollIntoView()">🎙️<br>Voice Room</button>
  <button onclick="alert('Profile')">👤<br>Profile</button>
 </nav>
+ <section id="voice-controls" style="display:none;background:#100d27;color:white;padding:15px;border-radius:18px;margin-top:18px">
 
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 id="current-room">Voice Room</h2>
+    <button onclick="toggleRoomMenu()">⋯</button>
+  </div>
+
+  <div id="room-menu" style="display:none;background:#30254c;padding:12px;border-radius:12px">
+    <button onclick="shareRoom()">Share Room</button>
+    <button onclick="leaveRoom()">Leave Room</button>
+  </div>
+
+  <div id="voice-status">Room Status</div>
+
+  <div id="seat-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:25px 0;text-align:center">
+    <button>🪑 1</button>
+    <button>🪑 2</button>
+    <button>🪑 3</button>
+    <button>🪑 4</button>
+    <button>🪑 5</button>
+    <button>🪑 6</button>
+    <button>🪑 7</button>
+    <button>🪑 8</button>
+    <button>🪑 9</button>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px">
+    <button class="voice-btn" id="mic-btn" onclick="toggleMic()">Mic OFF</button>
+    <input id="room-message" placeholder="Enter message..." style="flex:1;min-width:0;padding:12px">
+    <button>➤</button>
+    <button>😊</button>
+    <button>🎁</button>
+  </div>
+
+ </section>
 <script>
 let english=false;
 
