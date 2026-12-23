@@ -211,6 +211,7 @@ import {
 import {
  getFirestore,
  doc,
+ addDoc,
  setDoc,
 updateDoc,
 getDoc,
@@ -657,6 +658,43 @@ window.leaveRoom = async function () {
   }
   if (voiceControls) voiceControls.style.display = "none";
   showStatus("রুম ছেড়েছেন।");
+};
+ window.createVoiceRoom = async function() {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      alert("Please login first.");
+      return;
+    }
+
+    const name = document.getElementById("new-room-name").value.trim();
+    const description = document.getElementById("new-room-description").value.trim();
+
+    if (!name) {
+      alert("Please enter a Room Name.");
+      return;
+    }
+
+    await addDoc(collection(db, "rooms"), {
+      name: name,
+      description: description,
+      createdBy: user.uid,
+      seatCount: 9,
+      photoURL: "",
+      isOpen: true,
+      createdAt: serverTimestamp()
+    });
+
+    alert("Voice Room created successfully!");
+
+    document.getElementById("new-room-name").value = "";
+    document.getElementById("new-room-description").value = "";
+
+  } catch (error) {
+    console.error(error);
+    alert("Room creation failed: " + error.message);
+  }
 };
 </script>
 </body>
