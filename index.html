@@ -103,7 +103,7 @@ footer{height:70px}
  </section>
 
  <h2>🔥 জনপ্রিয় ভয়েস রুম</h2>
-
+<div id="dynamic-rooms"></div>
  <div class="room">
   <div class="room-info">
    <div class="room-icon">🌍</div>
@@ -696,6 +696,57 @@ window.leaveRoom = async function () {
     alert("Room creation failed: " + error.message);
   }
 };
+ async function loadDynamicRooms() {
+  const container = document.getElementById("dynamic-rooms");
+  if (!container) return;
+
+  try {
+    const snapshot = await getDocs(
+      query(collection(db, "rooms"), where("isOpen", "==", true))
+    );
+
+    container.innerHTML = "";
+
+    snapshot.forEach((roomDoc) => {
+      const room = roomDoc.data();
+
+      const card = document.createElement("div");
+      card.className = "room";
+
+      const info = document.createElement("div");
+      info.className = "room-info";
+
+      const icon = document.createElement("div");
+      icon.className = "room-icon";
+      icon.textContent = "🎙️";
+
+      const details = document.createElement("div");
+      details.textContent = room.name || "Voice Room";
+
+      const small = document.createElement("small");
+      small.textContent =
+        (room.description || "") + " • " + (room.seatCount || 9) + " Seats";
+
+      details.appendChild(small);
+      info.appendChild(icon);
+      info.appendChild(details);
+
+      const button = document.createElement("button");
+      button.className = "join";
+      button.textContent = "JOIN";
+      button.onclick = () => join(room.name);
+
+      card.appendChild(info);
+      card.appendChild(button);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Room loading error:", error);
+  }
+}
+
+loadDynamicRooms();
 </script>
 </body>
 </html>
