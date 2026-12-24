@@ -744,9 +744,7 @@ nav button.active .nav-icon{
 
   
   <div id="seat-grid">
-   
-
-  <button class="seat host">
+   <button class="seat host">
     <span class="seat-icon"><span class="avatar">👑</span></span>
     <span class="seat-name">HOST</span>
   </button>
@@ -815,7 +813,8 @@ nav button.active .nav-icon{
   <button class="seat">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 12</span>
-  </button>
+  </button>কি 
+
 
   </div>
   <div id="room-bottom-controls">
@@ -926,6 +925,11 @@ let recaptchaVerifier = null;
 let liveRoom = null;
 let micEnabled = true;
 let currentRoomName = "";
+ // LAKA 12 Seat System
+let seatUnsubscribe = null;
+let mySeatNumber = null;
+let currentRoomRole = "member";
+let seatData = {};
 
 window.toggleRoomMenu = function() {
   const menu = document.getElementById("room-menu");
@@ -1522,7 +1526,6 @@ window.leaveRoom = async function () {
 
   showStatus("রুম ছেড়েছেন।");
 };
- 
  window.createVoiceRoom = async function() {
   try {
     const user = auth.currentUser;
