@@ -1380,7 +1380,7 @@ window.leaveRoom = async function () {
       info.appendChild(details);
 
       card.style.cursor = "pointer";
-card.onclick = () => join(room.name);
+card.onclick = () => join(room.name, roomDoc.id);
 card.appendChild(info);
 if (auth.currentUser && room.createdBy === auth.currentUser.uid) {
   const renameButton = document.createElement("button");
