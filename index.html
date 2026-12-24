@@ -837,11 +837,68 @@ function showStatus(message) {
  async function loadMyProfile(user) {
   try {
     const profileRef = doc(db, "users", user.uid);
-    const profileSnap = await getDoc(profileRef);
 
-    const profile = profileSnap.exists()
-      ? profileSnap.data()
-      : user;
+    await runTransaction(db, async (transaction) => {
+      const profileSnap = await transaction.get(profileRef);
+      const profile = profileSnap.exists()
+        ? profileSnap.data()
+        : {};
+
+      if (profile.publicUid) return;
+
+      let publicUid;
+      let uidRef;
+      let uidSnap;
+
+      if (user.uid === SUPER_ADMIN_UID) {
+        publicUid = "FFM";
+        uidRef = doc(db, "publicUids", publicUid);
+        uidSnap = await transaction.get(uidRef);
+
+        if (uidSnap.exists() &&
+            uidSnap.data().authUid !== user.uid) {
+          throw new Error("FFM UID অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।");
+        }
+      } else {
+        for (let i = 0; i < 30; i++) {
+          publicUid = String(
+            Math.floor(10000000 + Math.random() * 90000000)
+          );
+
+          uidRef = doc(db, "publicUids", publicUid);
+          uidSnap = await transaction.get(uidRef);
+
+          if (!uidSnap.exists()) break;
+
+          uidRef = null;
+        }
+
+        if (!uidRef) {
+          throw new Error("ইউনিক UID তৈরি করা যায়নি। আবার চেষ্টা করুন।");
+        }
+      }
+
+      transaction.set(profileRef, {
+        uid: user.uid,
+        publicUid: publicUid,
+        name: user.displayName || "",
+        email: user.email || "",
+        phone: user.phoneNumber || "",
+        photoURL: user.photoURL || "",
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      if (!uidSnap.exists()) {
+        transaction.set(uidRef, {
+          authUid: user.uid
+        });
+      }
+    });
+
+    const profileSnap = await getDoc(profileRef);
+    const profile = profileSnap.data();
+
+    if (!myProfile) return;
 
     myProfile.textContent = "";
 
@@ -849,14 +906,18 @@ function showStatus(message) {
     name.textContent = "নাম: " + (profile.name || "নেই");
 
     const uid = document.createElement("p");
-    uid.textContent = "UID: " + user.uid;
+    uid.textContent = "UID: " + (profile.publicUid || "নেই");
 
     const email = document.createElement("p");
     email.textContent = "Email: " + (profile.email || "নেই");
 
     myProfile.append(name, uid, email);
+
   } catch (error) {
-    myProfile.textContent = "Profile লোড হয়নি: " + error.message;
+    console.error("Public UID error:", error);
+    if (myProfile) {
+      myProfile.textContent = "Profile সমস্যা: " + error.message;
+    }
   }
  }
 window.searchFriend = async function () {
