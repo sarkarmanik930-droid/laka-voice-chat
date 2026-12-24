@@ -55,6 +55,44 @@ header{
   font-size:13px;
   margin:0;
 }
+ .category-tiles{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin:0 18px 18px;
+}
+
+.category-tile{
+  min-height:95px;
+  border-radius:15px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  font-weight:bold;
+  box-shadow:0 4px 12px #00000035;
+}
+
+.category-tile span{
+  font-size:26px;
+}
+
+.category-tile strong{
+  font-size:13px;
+}
+
+.category-tile.wallet{
+  background:linear-gradient(145deg,#31205f,#59369c);
+}
+
+.category-tile.charm{
+  background:linear-gradient(145deg,#078a55,#0cbd78);
+}
+
+.category-tile.couple{
+  background:linear-gradient(145deg,#51205f,#9435a5);
+}
 .brand-header{
   display:flex;
   justify-content:space-between;
