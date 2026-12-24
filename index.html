@@ -1459,7 +1459,18 @@ async function openSharedRoomIfNeeded(user) {
   }
 }
 
- 
+ window.toggleEmojiPanel = function () {
+  const panel = document.getElementById("emoji-panel");
+  if (!panel) return;
+
+  panel.style.display =
+    panel.style.display === "none" ? "block" : "none";
+};
+
+window.selectRoomEmoji = function (emoji) {
+  alert("নির্বাচিত ইমোজি: " + emoji);
+  document.getElementById("emoji-panel").style.display = "none";
+};
 window.toggleMic = async function () {
   try {
     if (!liveRoom) return;
