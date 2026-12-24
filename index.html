@@ -894,8 +894,10 @@ import {
   collection,
   query,
   where,
-  serverTimestamp
+  serverTimestamp,
+  onSnapshot
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+ 
 import { Room, RoomEvent } from "https://esm.sh/livekit-client@2.15.6";
 
 const TOKEN_SERVER = "https://laka-voice.mdmaniksarkar999.workers.dev";
@@ -1374,6 +1376,7 @@ function removeAudio(track) {
 }
 
 window.join = async function (roomName, roomId) {
+ 
  
   try {
     if (!auth.currentUser) {
