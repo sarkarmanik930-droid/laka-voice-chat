@@ -836,7 +836,7 @@ const micButton = document.getElementById("mic-btn");
 function showStatus(message) {
   if (statusBox) statusBox.textContent = message;
 }
-async function loadMyProfile(user) {
+ async function loadMyProfile(user) {
   try {
     const profileRef = doc(db, "users", user.uid);
     const profileSnap = await getDoc(profileRef);
@@ -860,7 +860,7 @@ async function loadMyProfile(user) {
   } catch (error) {
     myProfile.textContent = "Profile লোড হয়নি: " + error.message;
   }
-}
+ }
 window.searchFriend = async function () {
   try {
     const searchText = friendSearch.value.trim();
