@@ -29,6 +29,32 @@ header{
  top:0;
  z-index:100;
 }
+ .event-banner{
+  margin:18px;
+  min-height:145px;
+  border-radius:18px;
+  padding:20px;
+  display:flex;
+  align-items:center;
+  background:linear-gradient(120deg,#6416a8,#a32be8,#32105d);
+  box-shadow:0 5px 20px #00000050;
+  box-sizing:border-box;
+}
+.event-banner-content small{
+  color:#f3d8ff;
+  font-size:11px;
+  letter-spacing:2px;
+}
+.event-banner-content h2{
+  color:white;
+  font-size:23px;
+  margin:10px 0;
+}
+.event-banner-content p{
+  color:#f0dfff;
+  font-size:13px;
+  margin:0;
+}
 .brand-header{
   display:flex;
   justify-content:space-between;
@@ -229,6 +255,13 @@ footer{height:70px}
  <button class="search-btn" onclick="openSearch()">⌕</button>
 </header>
 <main>
+ <section class="event-banner">
+  <div class="event-banner-content">
+    <small>✨ LAKA SPECIAL EVENTS</small>
+    <h2>Discover Exciting Events</h2>
+    <p>Join the fun with LAKA Community!</p>
+  </div>
+ </section>
  <section class="hero">
   <div class="mic">🎙️</div>
   <h1 id="welcome">LAKA-তে স্বাগতম!</h1>
