@@ -1347,7 +1347,20 @@ window.toggleMic = async function () {
 };
 window.minimizeRoom = function () {
   if (!liveRoom) return;
+
   showHomeScreen();
+
+  const backButton = document.getElementById("back-to-room");
+  if (backButton) backButton.style.display = "block";
+};
+
+window.backToRoom = function () {
+  if (!liveRoom) return;
+
+  showRoomScreen();
+
+  const backButton = document.getElementById("back-to-room");
+  if (backButton) backButton.style.display = "none";
 };
 window.leaveRoom = async function () {
   if (liveRoom) {
