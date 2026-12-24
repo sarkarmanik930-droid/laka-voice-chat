@@ -689,7 +689,9 @@ nav button.active .nav-icon{
   
  <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 id="current-room">Voice Room</h2>
+  
     <div style="display:flex;gap:8px">
+     
       <button onclick="minimizeRoom()">−</button>
       <button onclick="toggleRoomMenu()">⋯</button>
     </div>
@@ -779,12 +781,21 @@ nav button.active .nav-icon{
   </button>
 
   </div>
-  <div style="display:flex;align-items:center;gap:8px">
-    <button class="voice-btn" id="mic-btn" onclick="toggleMic()">Mic OFF</button>
-    <input id="room-message" placeholder="Enter message..." style="flex:1;min-width:0;padding:12px">
-    <button>➤</button>
-    <button>😊</button>
-    <button>🎁</button>
+  <div id="room-bottom-controls">
+  <button class="room-control-btn mic-control" id="mic-btn"
+    onclick="toggleMic()" aria-label="Mic">🎙️</button>
+
+  <button class="room-control-btn message-control"
+    aria-label="Message">💬</button>
+
+  <button class="room-control-btn emoji-control"
+    aria-label="Emoji">😍</button>
+
+  <button class="room-control-btn game-control"
+    aria-label="Game">🎮</button>
+
+  <button class="room-control-btn gift-control"
+    aria-label="Gift">🎁</button>
   </div>
 
  </section>
@@ -1417,7 +1428,9 @@ window.toggleMic = async function () {
     if (!liveRoom) return;
     micEnabled = !micEnabled;
     await liveRoom.localParticipant.setMicrophoneEnabled(micEnabled);
-    if (micButton) micButton.textContent = micEnabled ? "মাইক বন্ধ করুন" : "মাইক চালু করুন";
+    if (micButton) {
+  micButton.style.opacity = micEnabled ? "1" : "0.55";
+    }
   } catch (error) {
     showStatus("মাইক সমস্যা: " + error.message);
   }
