@@ -750,22 +750,20 @@ import {
  onAuthStateChanged,
  signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
 import {
- getFirestore,
- doc,
- addDoc,
- setDoc,
-updateDoc,
-getDocs,
- runTransaction,
- collection,
- query,
-query
-where,
- serverTimestamp
+  getFirestore,
+  doc,
+  addDoc,
+  setDoc,
+  updateDoc,
+  getDoc,
+  getDocs,
+  runTransaction,
+  collection,
+  query,
+  where,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
 import { Room, RoomEvent } from "https://esm.sh/livekit-client@2.15.6";
 
 const TOKEN_SERVER = "https://laka-voice.mdmaniksarkar999.workers.dev";
