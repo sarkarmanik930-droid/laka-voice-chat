@@ -1298,9 +1298,14 @@ document.getElementById("current-room").textContent = roomName;
     });
 
     liveRoom.on(RoomEvent.Disconnected, () => {
-      showStatus("রুম থেকে বিচ্ছিন্ন হয়েছেন।");
-      liveRoom = null;
-    });
+  showStatus("রুম থেকে বিচ্ছিন্ন হয়েছেন।");
+  liveRoom = null;
+
+  showHomeScreen();
+
+  const backButton = document.getElementById("back-to-room");
+  if (backButton) backButton.style.display = "none";
+});
 
     await liveRoom.connect(data.serverUrl, data.token);
     await liveRoom.localParticipant.setMicrophoneEnabled(true);
