@@ -423,14 +423,46 @@ nav button.active .nav-icon{
  
  /* LAKA 12 SEAT PREMIUM DESIGN */
 
-#seat-grid{
+#Me {
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
  gap:20px 10px;
  margin:25px 0;
  text-align:center;
 }
-
+#room-bottom-controls .room-control-btn{
+  width:46px;
+  height:46px;
+  margin:0 auto;
+  padding:0;
+  border:1px solid #ffffff45;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:27px;
+  box-shadow:0 5px 12px #0006,inset 0 2px 4px #ffffff55;
+  cursor:pointer;
+}
+#room-bottom-controls .mic-control{
+  background:linear-gradient(145deg,#a879ff,#5420b8);
+}
+#room-bottom-controls .message-control{
+  background:linear-gradient(145deg,#55bdff,#1462b9);
+}
+#room-bottom-controls .emoji-control{
+  background:linear-gradient(145deg,#ffe879,#d99b13);
+}
+#room-bottom-controls .game-control{
+  background:linear-gradient(145deg,#6de59a,#16834c);
+}
+#room-bottom-controls .gift-control{
+  background:linear-gradient(145deg,#ff85c8,#be287e);
+}
+#room-bottom-controls .room-control-btn:active{
+  transform:scale(.92);
+}
+ 
 #seat-grid .seat{
 
  
