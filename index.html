@@ -1288,7 +1288,27 @@ document.getElementById("current-room").textContent = roomName;
     showStatus("রুমে যোগ দিতে সমস্যা: " + error.message);
   }
 };
+async function openSharedRoomIfNeeded(user) {
+  const roomId = new URLSearchParams(window.location.search).get("room");
 
+  if (!roomId || !user || window.sharedRoomOpened) return;
+
+  try {
+    const roomRef = doc(db, "rooms", roomId);
+    const roomSnap = await getDoc(roomRef);
+
+    if (!roomSnap.exists() || roomSnap.data().isOpen !== true) {
+      showStatus("রুমটি পাওয়া যায়নি বা বন্ধ আছে।");
+      return;
+    }
+
+    window.sharedRoomOpened = true;
+    await window.join(roomSnap.data().name, roomId);
+
+  } catch (error) {
+    showStatus("শেয়ার করা রুম খুলতে সমস্যা: " + error.message);
+  }
+}
 window.toggleMic = async function () {
   try {
     if (!liveRoom) return;
