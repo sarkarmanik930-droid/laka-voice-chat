@@ -742,81 +742,68 @@ nav button.active .nav-icon{
 
   <div id="voice-status">Room Status</div>
 
-  
   <div id="seat-grid">
-   <button class="seat host">
+  <button class="seat host" data-seat="1" type="button">
     <span class="seat-icon"><span class="avatar">👑</span></span>
     <span class="seat-name">HOST</span>
   </button>
 
-  <button class="seat">
+  <button class="seat" data-seat="2" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 2</span>
   </button>
 
-  <button class="seat locked">
-    <span class="seat-icon">
-      <svg viewBox="0 0 120 130" width="38" height="38">
-        <path d="M34 58 V39 A26 26 0 0 1 86 39 V58" fill="none" stroke="#d8d3e7" stroke-width="11" stroke-linecap="round"/>
-        <rect x="17" y="52" width="86" height="68" rx="17" fill="#8650d8" stroke="#d0adff" stroke-width="3"/>
-      </svg>
-    </span>
+  <button class="seat" data-seat="3" type="button">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 3</span>
   </button>
 
-  <button class="seat">
-   
+  <button class="seat" data-seat="4" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 4</span>
   </button>
 
-  <button class="seat">
+  <button class="seat" data-seat="5" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 5</span>
   </button>
 
-  <button class="seat">
+  <button class="seat" data-seat="6" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 6</span>
   </button>
 
-  <button class="seat locked">
-    <span class="seat-icon">
-      <svg viewBox="0 0 120 130" width="38" height="38">
-        <path d="M34 58 V39 A26 26 0 0 1 86 39 V58" fill="none" stroke="#d8d3e7" stroke-width="11" stroke-linecap="round"/>
-        <rect x="17" y="52" width="86" height="68" rx="17" fill="#8650d8" stroke="#d0adff" stroke-width="3"/>
-      </svg>
-    </span>
+  <button class="seat" data-seat="7" type="button">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 7</span>
   </button>
 
-  <button class="seat">
+  <button class="seat" data-seat="8" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 8</span>
   </button>
 
-  <button class="seat">
+  <button class="seat" data-seat="9" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 9</span>
   </button>
 
-  <button class="seat">
+  <button class="seat" data-seat="10" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 10</span>
   </button>
 
-  <button class="seat">
+  <button class="seat" data-seat="11" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 11</span>
   </button>
 
-  <button class="seat">
+  <button class="seat" data-seat="12" type="button">
     <span class="seat-icon"><span class="avatar">👤</span></span>
     <span class="seat-name">Seat 12</span>
-  </button>কি 
-
-
+  </button>
   </div>
+
   <div id="room-bottom-controls">
   <button class="room-control-btn mic-control" id="mic-btn"
     onclick="toggleMic()" aria-label="Mic">🎙️</button>
@@ -1379,10 +1366,250 @@ function attachAudio(track) {
 function removeAudio(track) {
   track.detach().forEach(element => element.remove());
 }
+function renderRoomSeats() {
+  for (let i = 1; i <= 12; i++) {
+    const button = document.querySelector(
+      '#seat-grid .seat[data-seat="' + i + '"]'
+    );
+
+    if (!button) continue;
+
+    const seat = seatData[i];
+    if (!seat) continue;
+
+    const icon = button.querySelector(".seat-icon");
+    const name = button.querySelector(".seat-name");
+
+    if (!icon || !name) continue;
+
+    button.classList.toggle("locked", seat.locked === true);
+    button.classList.toggle("host", i === 1);
+
+    if (seat.locked === true) {
+      icon.innerHTML = `
+        <svg viewBox="0 0 120 130" width="38" height="38">
+          <path d="M34 58 V39 A26 26 0 0 1 86 39 V58" fill="none" stroke="#d8d3e7" stroke-width="11" stroke-linecap="round"/>
+          <rect x="17" y="52" width="86" height="68" rx="17" fill="#8650d8" stroke="#d0adff" stroke-width="3"/>
+        </svg>
+      `;
+      name.textContent = "Locked";
+    } else if (seat.occupiedBy) {
+      icon.innerHTML = '<span class="avatar">' +
+        (i === 1 ? "👑" : "👤") + '</span>';
+      name.textContent = seat.occupantName || (i === 1 ? "HOST" : "Member");
+    } else {
+      icon.innerHTML = '<span class="avatar">👤</span>';
+      name.textContent = i === 1 ? "HOST" : "Seat " + i;
+    }
+  }
+}
+
+async function startSeatListener(roomId) {
+  if (seatUnsubscribe) {
+    seatUnsubscribe();
+    seatUnsubscribe = null;
+  }
+
+  const roomSnap = await getDoc(doc(db, "rooms", roomId));
+
+  if (!roomSnap.exists()) {
+    throw new Error("Room পাওয়া যায়নি।");
+  }
+
+  const roomData = roomSnap.data();
+  const user = auth.currentUser;
+
+  currentRoomRole =
+    roomData.createdBy === user.uid
+      ? "owner"
+      : (roomData.adminUids || []).includes(user.uid)
+        ? "admin"
+        : "member";
+
+  seatUnsubscribe = onSnapshot(
+    collection(db, "rooms", roomId, "seats"),
+    (snapshot) => {
+      seatData = {};
+      mySeatNumber = null;
+
+      snapshot.forEach((seatDoc) => {
+        const seat = seatDoc.data();
+        const number = Number(seatDoc.id);
+
+        seatData[number] = seat;
+
+        if (seat.occupiedBy === auth.currentUser?.uid) {
+          mySeatNumber = number;
+        }
+      });
+
+      renderRoomSeats();
+
+      if (micEnabled && mySeatNumber === null) {
+        window.toggleMicOff?.();
+      }
+    },
+    (error) => {
+      showStatus("Seat Sync সমস্যা: " + error.message);
+    }
+  );
+
+  document.querySelectorAll("#seat-grid .seat[data-seat]").forEach((button) => {
+    if (button.dataset.seatListener === "true") return;
+
+    button.dataset.seatListener = "true";
+
+    button.addEventListener("click", () => {
+      handleSeatTap(Number(button.dataset.seat));
+    });
+  });
+}
+
+async function handleSeatTap(number) {
+  const user = auth.currentUser;
+  const roomId = window.currentRoomId;
+
+  if (!user || !roomId) return;
+
+  const seat = seatData[number];
+  if (!seat) return;
+
+  const isOwnerOrAdmin =
+    currentRoomRole === "owner" ||
+    currentRoomRole === "admin";
+
+  if (seat.occupiedBy === user.uid) {
+    if (confirm("এই সিট থেকে উঠে যাবেন?")) {
+      await updateSeat(number, "release");
+    }
+    return;
+  }
+
+  if (seat.occupiedBy) {
+    showStatus("এই সিটে অন্য সদস্য বসে আছেন।");
+    return;
+  }
+
+  if (seat.locked) {
+    showStatus("এই সিটটি Locked আছে।");
+    return;
+  }
+
+  if (number === 1 && !isOwnerOrAdmin) {
+    showStatus("শুধু Owner বা Room Admin Host Seat নিতে পারবেন।");
+    return;
+  }
+
+  if (isOwnerOrAdmin && number !== 1) {
+    const choice = prompt(
+      "1 লিখুন = সিটে বসুন\n2 লিখুন = Lock/Unlock\nCancel = বাতিল"
+    );
+
+    if (choice === "2") {
+      const action = seat.locked ? "unlock" : "lock";
+      await updateSeat(number, action);
+      return;
+    }
+
+    if (choice !== "1") return;
+  }
+
+  await updateSeat(number, "claim");
+}
+
+async function updateSeat(number, action) {
+  const user = auth.currentUser;
+  const roomId = window.currentRoomId;
+
+  if (!user || !roomId) return;
+
+  const roomRef = doc(db, "rooms", roomId);
+  const seatRef = doc(
+    db, "rooms", roomId, "seats", String(number)
+  );
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const roomSnap = await transaction.get(roomRef);
+      const seatSnap = await transaction.get(seatRef);
+
+      if (!roomSnap.exists() || !seatSnap.exists()) {
+        throw new Error("Room বা Seat পাওয়া যায়নি।");
+      }
+
+      const room = roomSnap.data();
+      const seat = seatSnap.data();
+
+      const isOwner = room.createdBy === user.uid;
+      const isAdmin = (room.adminUids || []).includes(user.uid);
+      const isOwnerOrAdmin = isOwner || isAdmin;
+
+      if (action === "claim") {
+        if (seat.locked || seat.occupiedBy) {
+          throw new Error("সিটটি এখন খালি নেই।");
+        }
+
+        if (number === 1 && !isOwnerOrAdmin) {
+          throw new Error("Host Seat শুধু Owner/Admin নিতে পারবেন।");
+        }
+
+        transaction.update(seatRef, {
+          occupiedBy: user.uid,
+          occupantName:
+            user.displayName || user.email || user.phoneNumber || "Member",
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      if (action === "release") {
+        if (seat.occupiedBy !== user.uid) {
+          throw new Error("শুধু নিজের সিট ছাড়তে পারবেন।");
+        }
+
+        transaction.update(seatRef, {
+          occupiedBy: null,
+          occupantName: "",
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      if (action === "lock" || action === "unlock") {
+        if (!isOwnerOrAdmin || number === 1) {
+          throw new Error("এই সিট Lock/Unlock করার অনুমতি নেই।");
+        }
+
+        if (seat.occupiedBy) {
+          throw new Error("সিট খালি না হলে Lock/Unlock করা যাবে না।");
+        }
+
+        transaction.update(seatRef, {
+          locked: action === "lock",
+          updatedAt: serverTimestamp()
+        });
+      }
+    });
+
+    showStatus("Seat আপডেট হয়েছে।");
+  } catch (error) {
+    showStatus("Seat সমস্যা: " + error.message);
+  }
+  }
+ window.toggleMicOff = async function () {
+  try {
+    if (!liveRoom) return;
+
+    await liveRoom.localParticipant.setMicrophoneEnabled(false);
+    micEnabled = false;
+
+    if (micButton) {
+      micButton.style.opacity = "0.55";
+    }
+  } catch (error) {
+    showStatus("মাইক বন্ধ করতে সমস্যা: " + error.message);
+  }
+};
 
 window.join = async function (roomName, roomId) {
- 
- 
   try {
     if (!auth.currentUser) {
       showStatus("আগে লগইন করুন।");
@@ -1393,12 +1620,34 @@ window.join = async function (roomName, roomId) {
       roomName = prompt("রুমের নাম লিখুন:");
       if (!roomName) return;
     }
-   
+
+    // আগের রুম থাকলে বন্ধ করা
+    if (liveRoom) {
+      await liveRoom.disconnect();
+      liveRoom = null;
+    }
+
+    // আগের Seat Listener বন্ধ করা
+    if (seatUnsubscribe) {
+      seatUnsubscribe();
+      seatUnsubscribe = null;
+    }
+
+    // নতুন রুমের Seat Data প্রস্তুত
+    seatData = {};
+    mySeatNumber = null;
+    currentRoomRole = "member";
+
     currentRoomName = roomName;
-   window.currentRoomId = roomId || null;
-document.getElementById("current-room").textContent = roomName;
+    window.currentRoomId = roomId || null;
+
+    const roomTitle = document.getElementById("current-room");
+    if (roomTitle) {
+      roomTitle.textContent = roomName;
+    }
 
     showStatus("রুমে যোগ হচ্ছে...");
+
     const idToken = await auth.currentUser.getIdToken();
 
     const response = await fetch(TOKEN_SERVER + "/token", {
@@ -1411,40 +1660,93 @@ document.getElementById("current-room").textContent = roomName;
     });
 
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Token পাওয়া যায়নি।");
+
+    if (!response.ok) {
+      throw new Error(data.error || "Token পাওয়া যায়নি।");
+    }
 
     liveRoom = new Room();
 
     liveRoom.on(RoomEvent.TrackSubscribed, (track) => {
-      if (track.kind === "audio") attachAudio(track);
+      if (track.kind === "audio") {
+        attachAudio(track);
+      }
     });
 
     liveRoom.on(RoomEvent.TrackUnsubscribed, (track) => {
-      if (track.kind === "audio") removeAudio(track);
+      if (track.kind === "audio") {
+        removeAudio(track);
+      }
     });
 
     liveRoom.on(RoomEvent.Disconnected, () => {
-  showStatus("রুম থেকে বিচ্ছিন্ন হয়েছেন।");
-  liveRoom = null;
+      if (seatUnsubscribe) {
+        seatUnsubscribe();
+        seatUnsubscribe = null;
+      }
 
-  showHomeScreen();
+      liveRoom = null;
+      micEnabled = false;
+      mySeatNumber = null;
+      seatData = {};
+      window.currentRoomId = null;
 
-  const backButton = document.getElementById("back-to-room");
-  if (backButton) backButton.style.display = "none";
-});
+      showStatus("রুম থেকে বিচ্ছিন্ন হয়েছেন।");
+      showHomeScreen();
+
+      const backButton = document.getElementById("back-to-room");
+      if (backButton) {
+        backButton.style.display = "none";
+      }
+    });
 
     await liveRoom.connect(data.serverUrl, data.token);
-    await liveRoom.localParticipant.setMicrophoneEnabled(true);
 
-    micEnabled = true;
+    // শুরুতে মাইক বন্ধ থাকবে
+    await liveRoom.localParticipant.setMicrophoneEnabled(false);
+    micEnabled = false;
+
     showRoomScreen();
-    if (voiceStatus) voiceStatus.textContent = "রুমে যুক্ত হয়েছেন।";
-    if (micButton) micButton.style.opacity = "1";
+
+    if (micButton) {
+      micButton.style.opacity = "0.55";
+    }
+
+    // Firestore রুম হলে ১২টি সিটের Listener চালু
+    if (roomId) {
+      await startSeatListener(roomId);
+    } else {
+      showStatus("এই রুমে Firestore Seat System নেই।");
+    }
+
+    if (voiceStatus) {
+      voiceStatus.textContent = "রুমে যুক্ত হয়েছেন।";
+    }
+
     showStatus("ভয়েস রুম চালু হয়েছে।");
+
   } catch (error) {
+    if (seatUnsubscribe) {
+      seatUnsubscribe();
+      seatUnsubscribe = null;
+    }
+
+    if (liveRoom) {
+      await liveRoom.disconnect();
+      liveRoom = null;
+    }
+
+    window.currentRoomId = null;
+    micEnabled = false;
+    mySeatNumber = null;
+    seatData = {};
+
     showStatus("রুমে যোগ দিতে সমস্যা: " + error.message);
   }
 };
+
+   
+ 
 async function openSharedRoomIfNeeded(user) {
   const roomId = new URLSearchParams(window.location.search).get("room");
 
@@ -1526,6 +1828,8 @@ window.leaveRoom = async function () {
 
   showStatus("রুম ছেড়েছেন।");
 };
+
+
  window.createVoiceRoom = async function() {
   try {
     const user = auth.currentUser;
@@ -1543,15 +1847,49 @@ window.leaveRoom = async function () {
       return;
     }
 
-    await addDoc(collection(db, "rooms"), {
+    // নতুন Room-এর ID তৈরি
+    const roomRef = doc(collection(db, "rooms"));
+
+    // Room এবং ১২টি Seat একসঙ্গে তৈরি
+    const batch = writeBatch(db);
+
+    batch.set(roomRef, {
       name: name,
       description: description,
       createdBy: user.uid,
+      adminUids: [],
       seatCount: 12,
       photoURL: "",
       isOpen: true,
       createdAt: serverTimestamp()
     });
+
+    const ownerName =
+      user.displayName ||
+      user.email ||
+      user.phoneNumber ||
+      "Owner";
+
+    // মোট ১২টি Seat তৈরি
+    for (let seatNumber = 1; seatNumber <= 12; seatNumber++) {
+      const seatRef = doc(
+        db,
+        "rooms",
+        roomRef.id,
+        "seats",
+        String(seatNumber)
+      );
+
+      batch.set(seatRef, {
+        seatNumber: seatNumber,
+        occupiedBy: seatNumber === 1 ? user.uid : null,
+        occupantName: seatNumber === 1 ? ownerName : "",
+        locked: false,
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    await batch.commit();
 
     alert("Voice Room created successfully!");
 
@@ -1561,88 +1899,6 @@ window.leaveRoom = async function () {
   } catch (error) {
     console.error(error);
     alert("Room creation failed: " + error.message);
-  }
-};
- async function loadDynamicRooms() {
-  const container = document.getElementById("dynamic-rooms");
-  if (!container) return;
-
-  try {
-    const snapshot = await getDocs(
-      query(collection(db, "rooms"), where("isOpen", "==", true))
-    );
-
-    container.innerHTML = "";
-
-    snapshot.forEach((roomDoc) => {
-      const room = roomDoc.data();
-
-      const card = document.createElement("div");
-      card.className = "room";
-
-      const info = document.createElement("div");
-      info.className = "room-info";
-
-      const icon = document.createElement("div");
-      icon.className = "room-icon";
-      icon.textContent = "🎙️";
-
-      const details = document.createElement("div");
-      details.textContent = room.name || "Voice Room";
-
-      const small = document.createElement("small");
-      small.textContent =
-        (room.description || "") + " • " + (room.seatCount || 9) + " Seats";
-
-      details.appendChild(small);
-      info.appendChild(icon);
-      info.appendChild(details);
-
-      card.style.cursor = "pointer";
-card.onclick = () => join(room.name, roomDoc.id);
-card.appendChild(info);
-if (auth.currentUser && room.createdBy === auth.currentUser.uid) {
-  const renameButton = document.createElement("button");
-  renameButton.textContent = "RENAME";
-  renameButton.onclick = () => {
-    renameVoiceRoom(roomDoc.id, room.name);
-  };
-
-  card.appendChild(renameButton);
-}
-
-container.appendChild(card);
-    });
-
-  } catch (error) {
-    console.error("Room loading error:", error);
-  }
-}
-
-loadDynamicRooms();
- window.renameVoiceRoom = async function(roomId, oldName) {
-  const user = auth.currentUser;
-
-  if (!user) {
-    alert("Please login first.");
-    return;
-  }
-
-  const newName = prompt("Enter new Room Name:", oldName);
-
-  if (!newName || !newName.trim()) return;
-
-  try {
-    await updateDoc(doc(db, "rooms", roomId), {
-      name: newName.trim()
-    });
-
-    alert("Room name updated successfully!");
-    loadDynamicRooms();
-
-  } catch (error) {
-    console.error(error);
-    alert("Rename failed: " + error.message);
   }
 };
 </script>
