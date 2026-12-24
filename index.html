@@ -1301,7 +1301,7 @@ document.getElementById("current-room").textContent = roomName;
     await liveRoom.localParticipant.setMicrophoneEnabled(true);
 
     micEnabled = true;
-    if (voiceControls) voiceControls.style.display = "block";
+    showRoomScreen();
     if (voiceStatus) voiceStatus.textContent = "রুমে যুক্ত হয়েছেন।";
     if (micButton) micButton.textContent = "মাইক বন্ধ করুন";
     showStatus("ভয়েস রুম চালু হয়েছে।");
