@@ -615,15 +615,18 @@ nav button.active .nav-icon{
   <span class="nav-icon">♙</span>
   <span>Me</span>
  </button>
-</nav>
+</fa >
  </div>
  
  <section id="voice-controls" style="display:none;background:#100d27;color:white;padding:15px;border-radius:18px;margin-top:18px">
 
  <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 id="current-room">Voice Room</h2>
-    <button onclick="toggleRoomMenu()">⋯</button>
-  </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="minimizeRoom()">−</button>
+      <button onclick="toggleRoomMenu()">⋯</button>
+    </div>
+ </div>
 
   <div id="room-menu" style="display:none;background:#30254c;padding:12px;border-radius:12px">
     <button onclick="shareRoom()">Share Room</button>
