@@ -1242,6 +1242,7 @@ window.join = async function (roomName, roomId) {
       if (!roomName) return;
     }
     currentRoomName = roomName;
+   window.currentRoomId = roomId || null;
 document.getElementById("current-room").textContent = roomName;
 
     showStatus("রুমে যোগ হচ্ছে...");
