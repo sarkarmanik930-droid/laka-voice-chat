@@ -224,6 +224,18 @@ footer{height:70px}
  border-radius:16px;
  background:#21183d;
 }
+ #static-rooms{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+#static-rooms .room{
+ min-width:0;
+ padding:12px;
+ border-radius:16px;
+ background:#21183d;
+}
  .promo-banner{
  display:flex;
  align-items:center;
@@ -330,7 +342,6 @@ footer{height:70px}
  </section>
 <h2>🔥 Popular Voice Rooms</h2>
 <div id="dynamic-rooms"></div>
-
 <div class="room" onclick="join('Global Friends')" style="cursor:pointer">
   <div class="room-info">
     <div class="room-icon">🌍</div>
