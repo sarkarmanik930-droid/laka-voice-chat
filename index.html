@@ -1346,7 +1346,7 @@ window.leaveRoom = async function () {
     await liveRoom.disconnect();
     liveRoom = null;
   }
-  if (voiceControls) voiceControls.style.display = "none";
+  showHomeScreen();
   showStatus("রুম ছেড়েছেন।");
 };
  window.createVoiceRoom = async function() {
