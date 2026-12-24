@@ -1367,7 +1367,12 @@ window.leaveRoom = async function () {
     await liveRoom.disconnect();
     liveRoom = null;
   }
+
   showHomeScreen();
+
+  const backButton = document.getElementById("back-to-room");
+  if (backButton) backButton.style.display = "none";
+
   showStatus("রুম ছেড়েছেন।");
 };
  window.createVoiceRoom = async function() {
