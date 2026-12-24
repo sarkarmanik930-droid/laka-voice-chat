@@ -402,6 +402,63 @@ nav button.active .nav-icon{
  font-size:11px;
  font-weight:bold;
 }
+ /* LAKA 12 SEAT PREMIUM DESIGN */
+
+#seat-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:20px 10px;
+ margin:25px 0;
+ text-align:center;
+}
+
+#seat-grid .seat{
+ background:transparent;
+ border:0;
+ color:white;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ padding:5px 0;
+ min-width:0;
+}
+
+#seat-grid .seat-icon{
+ width:58px;
+ height:58px;
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(145deg,#49316e,#29213f);
+ border:2px solid #a77bff;
+}
+
+#seat-grid .seat.host .seat-icon{
+ background:linear-gradient(145deg,#9b7025,#5c3e12);
+ border-color:#ffd66b;
+}
+
+#seat-grid .seat.locked .seat-icon{
+ background:linear-gradient(145deg,#393044,#29213f);
+ border-color:#9b8db2;
+}
+
+#seat-grid .seat-icon .avatar{
+ font-size:27px;
+}
+
+#seat-grid .seat-name{
+ font-size:11px;
+ font-weight:bold;
+ color:#eee2ff;
+}
+
+#seat-grid .seat.host .seat-name{
+ color:#ffd66b;
+}
 </style>
 </head>
 
@@ -565,18 +622,79 @@ nav button.active .nav-icon{
 
   <div id="voice-status">Room Status</div>
 
-  <div id="seat-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:25px 0;text-align:center">
-    <button>🪑 1</button>
-    <button>🪑 2</button>
-    <button>🪑 3</button>
-    <button>🪑 4</button>
-    <button>🪑 5</button>
-    <button>🪑 6</button>
-    <button>🪑 7</button>
-    <button>🪑 8</button>
-    <button>🪑 9</button>
-  </div>
+  <div id="seat-grid">
 
+  <button class="seat host">
+    <span class="seat-icon"><span class="avatar">👑</span></span>
+    <span class="seat-name">HOST</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 2</span>
+  </button>
+
+  <button class="seat locked">
+    <span class="seat-icon">
+      <svg viewBox="0 0 120 130" width="38" height="38">
+        <path d="M34 58 V39 A26 26 0 0 1 86 39 V58" fill="none" stroke="#d8d3e7" stroke-width="11" stroke-linecap="round"/>
+        <rect x="17" y="52" width="86" height="68" rx="17" fill="#8650d8" stroke="#d0adff" stroke-width="3"/>
+      </svg>
+    </span>
+    <span class="seat-name">Seat 3</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 4</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 5</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 6</span>
+  </button>
+
+  <button class="seat locked">
+    <span class="seat-icon">
+      <svg viewBox="0 0 120 130" width="38" height="38">
+        <path d="M34 58 V39 A26 26 0 0 1 86 39 V58" fill="none" stroke="#d8d3e7" stroke-width="11" stroke-linecap="round"/>
+        <rect x="17" y="52" width="86" height="68" rx="17" fill="#8650d8" stroke="#d0adff" stroke-width="3"/>
+      </svg>
+    </span>
+    <span class="seat-name">Seat 7</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 8</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 9</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 10</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 11</span>
+  </button>
+
+  <button class="seat">
+    <span class="seat-icon"><span class="avatar">👤</span></span>
+    <span class="seat-name">Seat 12</span>
+  </button>
+
+  </div>
   <div style="display:flex;align-items:center;gap:8px">
     <button class="voice-btn" id="mic-btn" onclick="toggleMic()">Mic OFF</button>
     <input id="room-message" placeholder="Enter message..." style="flex:1;min-width:0;padding:12px">
