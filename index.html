@@ -1343,7 +1343,10 @@ window.toggleMic = async function () {
     showStatus("মাইক সমস্যা: " + error.message);
   }
 };
-
+window.minimizeRoom = function () {
+  if (!liveRoom) return;
+  showHomeScreen();
+};
 window.leaveRoom = async function () {
   if (liveRoom) {
     await liveRoom.disconnect();
