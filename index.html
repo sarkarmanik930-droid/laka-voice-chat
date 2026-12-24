@@ -462,7 +462,44 @@ nav button.active .nav-icon{
 #room-bottom-controls .room-control-btn:active{
   transform:scale(.92);
 }
- 
+ #emoji-panel{
+  position:fixed;
+  bottom:78px;
+  left:10px;
+  right:10px;
+  z-index:2000;
+  padding:14px;
+  border-radius:20px;
+  background:linear-gradient(145deg,#302052,#130d29);
+  border:1px solid #b98cff;
+  box-shadow:0 8px 25px #0009;
+}
+
+.emoji-panel-header{
+  text-align:center;
+  font-size:42px;
+  margin-bottom:12px;
+  filter:drop-shadow(0 4px 5px #ffb6d9);
+}
+
+.emoji-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:12px;
+}
+
+.emoji-grid button{
+  height:48px;
+  border:1px solid #ffffff35;
+  border-radius:14px;
+  background:linear-gradient(145deg,#573a83,#251342);
+  font-size:27px;
+  box-shadow:0 4px 8px #0007,inset 0 2px 4px #ffffff40;
+}
+
+.emoji-grid button:active{
+  transform:scale(.85);
+}
 #seat-grid .seat{
 
  
