@@ -1394,7 +1394,7 @@ document.getElementById("current-room").textContent = roomName;
     micEnabled = true;
     showRoomScreen();
     if (voiceStatus) voiceStatus.textContent = "রুমে যুক্ত হয়েছেন।";
-    if (micButton) micButton.textContent = "মাইক বন্ধ করুন";
+    if (micButton) micButton.style.opacity = "1";
     showStatus("ভয়েস রুম চালু হয়েছে।");
   } catch (error) {
     showStatus("রুমে যোগ দিতে সমস্যা: " + error.message);
