@@ -850,6 +850,17 @@ const searchResults = document.getElementById("search-results");
 const friendRequests = document.getElementById("friend-requests");
 const myFriends = document.getElementById("my-friends");
 const voiceControls = document.getElementById("voice-controls");
+ const homeScreen = document.getElementById("home-screen");
+
+function showRoomScreen() {
+  if (homeScreen) homeScreen.classList.add("room-hidden");
+  if (voiceControls) voiceControls.style.display = "block";
+}
+
+function showHomeScreen() {
+  if (homeScreen) homeScreen.classList.remove("room-hidden");
+  if (voiceControls) voiceControls.style.display = "none";
+}
 const voiceStatus = document.getElementById("voice-status");
 const micButton = document.getElementById("mic-btn");
 
