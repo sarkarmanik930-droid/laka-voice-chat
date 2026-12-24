@@ -29,7 +29,32 @@ header{
  top:0;
  z-index:100;
 }
-
+.brand-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 22px;
+  background:#09051f;
+  border-bottom:1px solid #ffffff18;
+}
+.brand-logo{
+  font-size:32px;
+  font-weight:bold;
+  color:#c78aff;
+}
+.brand-logo small{
+  display:block;
+  font-size:13px;
+  letter-spacing:3px;
+  color:#ffffff;
+}
+.brand-header .lang{
+  background:#26005c;
+  border:2px solid #9b20ff;
+  border-radius:30px;
+  color:white;
+  padding:12px 15px;
+}
 .top-menu button{
  border:0;
  cursor:pointer;
@@ -188,6 +213,15 @@ footer{height:70px}
 </head>
 
 <body>
+ <header class="brand-header">
+  <div class="brand-logo">
+    LAKA
+    <small>VOICE CHAT</small>
+  </div>
+  <button class="lang" onclick="changeLang()">
+    বাংলা ⇄ EN
+  </button>
+ </header>
 <header class="top-menu">
  <button class="tab active" onclick="showHomeTab('popular')">Popular</button>
  <button class="tab" onclick="showHomeTab('following')">Following</button>
