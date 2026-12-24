@@ -800,10 +800,20 @@ window.toggleRoomMenu = function() {
 
 window.shareRoom = async function() {
   const roomName = currentRoomName || "LAKA Voice Room";
+  const roomId = window.currentRoomId;
+
+  if (!roomId) {
+    alert("Room ID পাওয়া যায়নি।");
+    return;
+  }
+
+  const shareUrl = new URL(window.location.href);
+  shareUrl.searchParams.set("room", roomId);
+
   const shareData = {
     title: "LAKA VOICE CHAT",
     text: "Join my voice room: " + roomName,
-    url: window.location.href
+    url: shareUrl.toString()
   };
 
   try {
@@ -819,6 +829,8 @@ window.shareRoom = async function() {
     console.log("Share cancelled or unavailable.");
   }
 };
+
+     
 const statusBox = document.getElementById("auth-status");
 const signoutButton = document.getElementById("signout-btn");
 const friendsSection = document.getElementById("friends-section");
@@ -1217,8 +1229,9 @@ function removeAudio(track) {
   track.detach().forEach(element => element.remove());
 }
 
-window.join = async function (roomName) {
-   try {
+window.join = async function (roomName, roomId) {
+ 
+  try {
     if (!auth.currentUser) {
       showStatus("আগে লগইন করুন।");
       return;
