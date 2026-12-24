@@ -1169,6 +1169,7 @@ if (user) {
   loadMyProfile(user);
 loadFriendRequests();
  loadMyFriends();
+ openSharedRoomIfNeeded(user);
 }
   if (signoutButton) signoutButton.style.display = user ? "inline-block" : "none";
 });
