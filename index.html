@@ -983,15 +983,30 @@ const micButton = document.getElementById("mic-btn");
 function showStatus(message) {
   if (statusBox) statusBox.textContent = message;
 }
- async function loadMyProfile(user) {
+
+async function loadMyProfile(user) {
   try {
     const profileRef = doc(db, "users", user.uid);
 
+    // প্রথমে সাধারণ Profile তথ্য সংরক্ষণ
+    await setDoc(profileRef, {
+      uid: user.uid,
+      name: user.displayName || "",
+      email: user.email || "",
+      phone: user.phoneNumber || "",
+      photoURL: user.photoURL || "",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    // এরপর শুধু Public UID তৈরি ও সংরক্ষণ
     await runTransaction(db, async (transaction) => {
       const profileSnap = await transaction.get(profileRef);
-      const profile = profileSnap.exists()
-        ? profileSnap.data()
-        : {};
+
+      if (!profileSnap.exists()) {
+        throw new Error("Profile পাওয়া যায়নি।");
+      }
+
+      const profile = profileSnap.data();
 
       if (profile.publicUid) return;
 
@@ -1004,38 +1019,41 @@ function showStatus(message) {
         uidRef = doc(db, "publicUids", publicUid);
         uidSnap = await transaction.get(uidRef);
 
-        if (uidSnap.exists() &&
-            uidSnap.data().authUid !== user.uid) {
+        if (
+          uidSnap.exists() &&
+          uidSnap.data().authUid !== user.uid
+        ) {
           throw new Error("FFM UID অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।");
         }
       } else {
+        let found = false;
+
         for (let i = 0; i < 30; i++) {
-          publicUid = String(
+          const candidate = String(
             Math.floor(10000000 + Math.random() * 90000000)
           );
 
-          uidRef = doc(db, "publicUids", publicUid);
-          uidSnap = await transaction.get(uidRef);
+          const candidateRef = doc(db, "publicUids", candidate);
+          const candidateSnap = await transaction.get(candidateRef);
 
-          if (!uidSnap.exists()) break;
-
-          uidRef = null;
+          if (!candidateSnap.exists()) {
+            publicUid = candidate;
+            uidRef = candidateRef;
+            uidSnap = candidateSnap;
+            found = true;
+            break;
+          }
         }
 
-        if (!uidRef) {
+        if (!found) {
           throw new Error("ইউনিক UID তৈরি করা যায়নি। আবার চেষ্টা করুন।");
         }
       }
 
-      transaction.set(profileRef, {
-        uid: user.uid,
-        publicUid: publicUid,
-        name: user.displayName || "",
-        email: user.email || "",
-        phone: user.phoneNumber || "",
-        photoURL: user.photoURL || "",
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      // এখানে শুধু Public UID পরিবর্তন হবে
+      transaction.update(profileRef, {
+        publicUid: publicUid
+      });
 
       if (!uidSnap.exists()) {
         transaction.set(uidRef, {
@@ -1045,7 +1063,7 @@ function showStatus(message) {
     });
 
     const profileSnap = await getDoc(profileRef);
-    const profile = profileSnap.data();
+    const profile = profileSnap.data() || {};
 
     if (!myProfile) return;
 
@@ -1064,11 +1082,14 @@ function showStatus(message) {
 
   } catch (error) {
     console.error("Public UID error:", error);
+
     if (myProfile) {
       myProfile.textContent = "Profile সমস্যা: " + error.message;
     }
   }
- }
+}
+
+ 
 window.searchFriend = async function () {
   try {
     const searchText = friendSearch.value.trim();
