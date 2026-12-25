@@ -571,6 +571,10 @@ nav button.active .nav-icon{
     <small>VOICE CHAT</small>
   </div>
   <button class="lang" onclick="changeLang()">
+
+
+
+   
     বাংলা ⇄ EN
   </button>
  </header>
@@ -582,6 +586,9 @@ nav button.active .nav-icon{
 </header>
 <main>
 
+
+ 
+
  
  <section class="event-banner">
   <div class="event-banner-content">
@@ -589,6 +596,9 @@ nav button.active .nav-icon{
     <h2>Discover Exciting Events</h2>
     <p>Join the fun with LAKA Community!</p>
   </div>
+
+
+  
  </section>
  <section class="category-tiles">
   <div class="category-tile wallet">
@@ -596,21 +606,30 @@ nav button.active .nav-icon{
     <strong>Wallet</strong>
   </div>
 
+
+  
+
   <div class="category-tile charm">
     <span>🎁</span>
     <strong>Charm</strong>
   </div>
+
+
+  
 
   <div class="category-tile couple">
     <span>💑</span>
     <strong>Couple</strong>
   </div>
  </section>
+
  
  <section class="hero">
   <div class="mic">🎙️</div>
   <h1 id="welcome">LAKA-তে স্বাগতম!</h1>
   <p id="subtitle">বন্ধু বানান, কথা বলুন, আনন্দ ভাগ করুন।</p>
+
+  
 
   <button class="btn google" onclick="googleLogin()">🌐 Continue with Google</button>
   <button class="btn phone" onclick="phoneLogin()">📱 ফোন নম্বর দিয়ে লগইন</button>
@@ -868,10 +887,32 @@ function openCreateRoom(){
  });
 }
 
+ 
+
 function openSearch(){
- alert('Search feature coming soon!');
+  const panel = document.getElementById('search-panel');
+
+  if (!panel) {
+    alert('Search panel পাওয়া যায়নি!');
+    return;
+  }
+
+  if (panel.style.maxHeight === '0px' || !panel.style.maxHeight) {
+    panel.style.maxHeight = '600px';
+    panel.style.opacity = '1';
+    panel.style.marginTop = '15px';
+  } else {
+    panel.style.maxHeight = '0px';
+    panel.style.opacity = '0';
+    panel.style.marginTop = '0';
+  }
 }
+
+ 
 </script>
+
+
+ 
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
