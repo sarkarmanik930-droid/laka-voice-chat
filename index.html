@@ -1395,7 +1395,232 @@ async function loadMyProfile(user) {
   }
 }
  
+// LAKA ACCOUNT SETUP SYSTEM
 
+window.lakaSetupPhotoData = "";
+
+window.previewSetupPhoto = function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("একটি ছবি নির্বাচন করুন।");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const img = new Image();
+
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      const size = 256;
+
+      canvas.width = size;
+      canvas.height = size;
+
+      const ctx = canvas.getContext("2d");
+
+      const scale = Math.max(
+        size / img.width,
+        size / img.height
+      );
+
+      const width = img.width * scale;
+      const height = img.height * scale;
+
+      ctx.drawImage(
+        img,
+        (size - width) / 2,
+        (size - height) / 2,
+        width,
+        height
+      );
+
+      window.lakaSetupPhotoData =
+        canvas.toDataURL("image/jpeg", 0.7);
+
+      document.getElementById("setup-avatar").innerHTML =
+        '<img src="' + window.lakaSetupPhotoData + '">';
+    };
+
+    img.src = e.target.result;
+  };
+
+  reader.readAsDataURL(file);
+};
+
+
+// Public UID তৈরি এবং সংরক্ষণ
+
+async function prepareAccountProfile(user) {
+  const profileRef = doc(db, "users", user.uid);
+
+  let profileSnap = await getDoc(profileRef);
+
+  if (!profileSnap.exists()) {
+    await setDoc(profileRef, {
+      uid: user.uid,
+      name: "",
+      email: user.email || "",
+      phone: user.phoneNumber || "",
+      photoURL: user.photoURL || "",
+      accountSetupComplete: false,
+      createdAt: serverTimestamp()
+    });
+  }
+
+  await runTransaction(db, async (transaction) => {
+    const snap = await transaction.get(profileRef);
+
+    if (!snap.exists()) {
+      throw new Error("Profile পাওয়া যায়নি।");
+    }
+
+    const profile = snap.data();
+
+    if (profile.publicUid) return;
+
+    let publicUid = "";
+    let uidRef = null;
+    let uidSnap = null;
+
+    if (user.uid === SUPER_ADMIN_UID) {
+      publicUid = "FFM";
+      uidRef = doc(db, "publicUids", publicUid);
+      uidSnap = await transaction.get(uidRef);
+
+      if (
+        uidSnap.exists() &&
+        uidSnap.data().authUid !== user.uid
+      ) {
+        throw new Error("FFM UID অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।");
+      }
+
+    } else {
+      for (let i = 0; i < 30; i++) {
+        const candidate = String(
+          Math.floor(10000000 + Math.random() * 90000000)
+        );
+
+        const candidateRef = doc(
+          db, "publicUids", candidate
+        );
+
+        const candidateSnap = await transaction.get(candidateRef);
+
+        if (!candidateSnap.exists()) {
+          publicUid = candidate;
+          uidRef = candidateRef;
+          uidSnap = candidateSnap;
+          break;
+        }
+      }
+    }
+
+    if (!publicUid) {
+      throw new Error("Public UID তৈরি করা যায়নি।");
+    }
+
+    transaction.update(profileRef, {
+      publicUid: publicUid
+    });
+
+    if (!uidSnap.exists()) {
+      transaction.set(uidRef, {
+        authUid: user.uid
+      });
+    }
+  });
+
+  return await getDoc(profileRef);
+}
+
+
+// Account Setup সম্পন্ন
+
+window.completeAccountSetup = async function() {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      alert("আগে Login করুন।");
+      return;
+    }
+
+    const name = document
+      .getElementById("setup-name")
+      .value.trim();
+
+    if (!name) {
+      alert("আপনার Display Name লিখুন।");
+      return;
+    }
+
+    if (name.length < 2) {
+      alert("নাম কমপক্ষে ২ অক্ষরের হতে হবে।");
+      return;
+    }
+
+    const profileRef = doc(db, "users", user.uid);
+
+    const profileSnap = await getDoc(profileRef);
+
+    const oldPhoto =
+      profileSnap.exists()
+        ? profileSnap.data().photoURL || ""
+        : "";
+
+    await updateDoc(profileRef, {
+      name: name,
+      photoURL:
+        window.lakaSetupPhotoData ||
+        oldPhoto ||
+        user.photoURL ||
+        "",
+      email: user.email || "",
+      phone: user.phoneNumber || "",
+      accountSetupComplete: true,
+      updatedAt: serverTimestamp()
+    });
+
+    document.getElementById("account-setup").style.display = "none";
+
+    if (homeScreen) {
+      homeScreen.style.display = "block";
+      homeScreen.classList.remove("room-hidden");
+    }
+
+    if (friendsSection) {
+      friendsSection.style.display = "block";
+    }
+
+    if (signoutButton) {
+      signoutButton.style.display = "inline-block";
+    }
+
+    const welcome = document.getElementById("welcome");
+
+    if (welcome) {
+      welcome.textContent = "স্বাগতম, " + name;
+    }
+
+    window.lakaSetupPhotoData = "";
+
+    await loadMyProfile(user);
+    loadFriendRequests();
+    loadMyFriends();
+    openSharedRoomIfNeeded(user);
+
+    alert("আপনার LAKA Account তৈরি হয়েছে!");
+
+  } catch (error) {
+    console.error(error);
+    alert("Account Setup সমস্যা: " + error.message);
+  }
+};
 
 
  
