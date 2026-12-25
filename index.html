@@ -1089,6 +1089,8 @@ async function loadMyProfile(user) {
   }
 }
 
+
+
  
 window.searchFriend = async function () {
   try {
@@ -1104,30 +1106,44 @@ window.searchFriend = async function () {
       return;
     }
 
-    searchResults.textContent = "খোঁজা হচ্ছে...";
-
-    let users = [];
-
     if (searchText.length > 100) {
       searchResults.textContent = "সঠিক UID লিখুন।";
       return;
     }
 
-    const uidSnap = await getDoc(doc(db, "users", searchText));
+    searchResults.textContent = "খোঁজা হচ্ছে...";
 
-    if (uidSnap.exists()) {
-      users.push(uidSnap.data());
-    } else {
-      const q = query(
+    let users = [];
+
+    // প্রথমে Public UID দিয়ে খোঁজা
+    const uidQuery = query(
+      collection(db, "users"),
+      where("publicUid", "==", searchText)
+    );
+
+    const uidResult = await getDocs(uidQuery);
+
+    uidResult.forEach(item => {
+      users.push(item.data());
+    });
+
+    // Public UID না পেলে নাম দিয়ে খোঁজা
+    if (users.length === 0) {
+      const nameQuery = query(
         collection(db, "users"),
         where("name", "==", searchText)
       );
 
-      const result = await getDocs(q);
-      result.forEach(item => users.push(item.data()));
+      const nameResult = await getDocs(nameQuery);
+
+      nameResult.forEach(item => {
+        users.push(item.data());
+      });
     }
 
-    users = users.filter(u => u.uid !== auth.currentUser.uid);
+    users = users.filter(
+      u => u.uid !== auth.currentUser.uid
+    );
 
     searchResults.textContent = "";
 
@@ -1138,6 +1154,7 @@ window.searchFriend = async function () {
 
     users.forEach(u => {
       const card = document.createElement("div");
+
       card.style.cssText =
         "background:#ffffff18;padding:14px;margin-top:10px;border-radius:12px";
 
@@ -1145,15 +1162,43 @@ window.searchFriend = async function () {
       name.textContent = "নাম: " + (u.name || "নেই");
 
       const uid = document.createElement("p");
-      uid.textContent = "UID: " + u.uid;
+      uid.textContent = "UID: " + (u.publicUid || "নেই");
+      uid.style.cssText =
+        "color:#d8b4fe;cursor:pointer;font-weight:bold";
+
+      // UID-তে ট্যাপ করলে Public Profile খুলবে
+      const details = document.createElement("div");
+      details.style.display = "none";
+      details.style.marginTop = "12px";
+
+      uid.onclick = () => {
+        details.style.display =
+          details.style.display === "none" ? "block" : "none";
+      };
+
+      if (u.photoURL) {
+        const photo = document.createElement("img");
+        photo.src = u.photoURL;
+        photo.alt = "Profile Photo";
+        photo.style.cssText =
+          "width:75px;height:75px;border-radius:50%;object-fit:cover";
+        details.appendChild(photo);
+      }
+
+      const detailName = document.createElement("p");
+      detailName.textContent = "নাম: " + (u.name || "নেই");
+
+      const detailUid = document.createElement("p");
+      detailUid.textContent = "UID: " + (u.publicUid || "নেই");
+
+      details.append(detailName, detailUid);
 
       const button = document.createElement("button");
       button.textContent = "Send Friend Request";
       button.className = "join";
-
       button.onclick = () => sendFriendRequest(u.uid);
 
-      card.append(name, uid, button);
+      card.append(name, uid, details, button);
       searchResults.appendChild(card);
     });
 
@@ -1161,6 +1206,10 @@ window.searchFriend = async function () {
     searchResults.textContent = "সমস্যা: " + error.message;
   }
 };
+
+
+ 
+ 
 window.sendFriendRequest = async function (toUid) {
   try {
     const user = auth.currentUser;
@@ -1192,6 +1241,8 @@ console.log("Friend request data:", user.uid, toUid);
     alert("সমস্যা: " + error.message);
   }
 };
+
+ 
 
 window.loadMyFriends = async function () {
   try {
@@ -1305,6 +1356,7 @@ window.acceptFriendRequest = async function (requestId) {
   }
 };
 
+ 
 
 onAuthStateChanged(auth, (user) => {
   const welcome = document.getElementById("welcome");
@@ -1333,6 +1385,7 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
+ 
 
  
 window.googleLogin = async function () {
@@ -1366,6 +1419,9 @@ window.phoneLogin = async function () {
     }
   }
 };
+
+
+ 
 
 window.logout = async function () {
   try {
@@ -1427,6 +1483,8 @@ function renderRoomSeats() {
     }
   }
 }
+
+ 
 
 async function startSeatListener(roomId) {
   if (seatUnsubscribe) {
@@ -1626,6 +1684,11 @@ async function updateSeat(number, action) {
     showStatus("Seat সমস্যা: " + error.message);
   }
   }
+
+
+
+
+ 
  window.toggleMicOff = async function () {
   try {
     if (!liveRoom) return;
@@ -1641,6 +1704,9 @@ async function updateSeat(number, action) {
   }
 };
 
+
+
+ 
 window.join = async function (roomName, roomId) {
   try {
     if (!auth.currentUser) {
