@@ -1454,7 +1454,7 @@ async function startSeatListener(roomId) {
     }
   );
 
-  d .querySelectorAll("#seat-grid .seat[data-seat]").forEach((button) => {
+ document.querySelectorAll("#seat-grid .seat[data-seat]").forEach((button) => {
     if (button.dataset.seatListener === "true") return;
 
     button.dataset.seatListener = "true";
