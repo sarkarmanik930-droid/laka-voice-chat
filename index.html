@@ -1465,54 +1465,6 @@ async function startSeatListener(roomId) {
   });
 }
 
-async function handleSeatTap(number) {
-  const user = auth.currentUser;
-  const roomId = window.currentRoomId;
-
-  if (!user || !roomId) return;
-
-  const seat = seatData[number];
-  if (!seat) return;
-
-  const isOwnerOrAdmin =
-    currentRoomRole === "owner" ||
-    currentRoomRole === "admin";
-
-  if (seat.occupiedBy === user.uid) {
-    if (confirm("এই সিট থেকে উঠে যাবেন?")) {
-      await updateSeat(number, "release");
-    }
-    return;
-  }
-
-  if (seat.occupiedBy) {
-    showStatus("এই সিটে অন্য সদস্য বসে আছেন।");
-    return;
-  }
-
-  if (seat.locked) {
-    showStatus("এই সিটটি Locked আছে।");
-    return;
-  }
-
-  if (number === 1 && !isOwnerOrAdmin) {
-    showStatus("শুধু Owner বা Room Admin Host Seat নিতে পারবেন।");
-    return;
-  }
-
-  if (isOwnerOrAdmin && number !== 1) {
-    const choice = prompt(
-      "1 লিখুন = সিটে বসুন\n2 লিখুন = Lock/Unlock\nCancel = বাতিল"
-    );
-
-    if (choice === "2") {
-      const action = seat.locked ? "unlock" : "lock";
-      await updateSeat(number, action);
-      return;
-    }
-
-    if (choice !== "1") return;
-  }
 
   
 async function handleSeatTap(number) {
