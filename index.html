@@ -1890,47 +1890,111 @@ window.acceptFriendRequest = async function (requestId) {
 
  
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
+
   const welcome = document.getElementById("welcome");
   const loginScreen = document.getElementById("login-screen");
+  const setupScreen = document.getElementById("account-setup");
 
   if (user) {
-    // Login সফল: Login Page লুকাও
+
     if (loginScreen) {
       loginScreen.style.display = "none";
     }
 
-    // Home Page দেখাও
     if (homeScreen) {
-      homeScreen.style.display = "block";
-      homeScreen.classList.remove("room-hidden");
+      homeScreen.style.display = "none";
     }
 
-    if (welcome) {
-      welcome.textContent =
-        `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}`;
+    if (setupScreen) {
+      setupScreen.style.display = "none";
     }
 
     if (friendsSection) {
-      friendsSection.style.display = "block";
+      friendsSection.style.display = "none";
     }
 
     if (signoutButton) {
       signoutButton.style.display = "inline-block";
     }
 
-    loadMyProfile(user);
-    loadFriendRequests();
-    loadMyFriends();
-    openSharedRoomIfNeeded(user);
+    try {
+      const profileSnap = await prepareAccountProfile(user);
+      const profile = profileSnap.data() || {};
+
+      if (profile.accountSetupComplete !== true) {
+
+        if (setupScreen) {
+          setupScreen.style.display = "block";
+        }
+
+        const nameInput = document.getElementById("setup-name");
+        const uidInput = document.getElementById("setup-public-uid");
+        const avatar = document.getElementById("setup-avatar");
+
+        if (nameInput) {
+          nameInput.value = profile.name || user.displayName || "";
+        }
+
+        if (uidInput) {
+          uidInput.value = profile.publicUid || "";
+        }
+
+        if (avatar) {
+          const photo = profile.photoURL || user.photoURL;
+
+          avatar.innerHTML = photo
+            ? '<img src="' + photo + '">'
+            : "👤";
+        }
+
+        console.log("LAKA: Account Setup required");
+
+      } else {
+
+        if (setupScreen) {
+          setupScreen.style.display = "none";
+        }
+
+        if (homeScreen) {
+          homeScreen.style.display = "block";
+          homeScreen.classList.remove("room-hidden");
+        }
+
+        if (friendsSection) {
+          friendsSection.style.display = "block";
+        }
+
+        if (welcome) {
+          welcome.textContent =
+            "স্বাগতম, " + (profile.name || "ব্যবহারকারী");
+        }
+
+        await loadMyProfile(user);
+
+        loadFriendRequests();
+        loadMyFriends();
+        openSharedRoomIfNeeded(user);
+
+        console.log("LAKA: Home opened");
+
+      }
+
+    } catch (error) {
+      console.error("Account Setup error:", error);
+      showStatus("Account সমস্যা: " + error.message);
+    }
 
   } else {
-    // Login নেই: Login Page দেখাও
+
     if (loginScreen) {
       loginScreen.style.display = "flex";
     }
 
-    // Home Page লুকাও
+    if (setupScreen) {
+      setupScreen.style.display = "none";
+    }
+
     if (homeScreen) {
       homeScreen.style.display = "none";
     }
@@ -1945,7 +2009,9 @@ onAuthStateChanged(auth, (user) => {
   }
 
   console.log("LAKA Auth:", user ? "Logged in" : "Logged out");
+
 });
+ 
  
 
  
