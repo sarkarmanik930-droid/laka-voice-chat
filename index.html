@@ -2167,6 +2167,169 @@ createdAt: serverTimestamp()
     alert("Room creation failed: " + error.message);
   }
 };
+// শুধু Room Owner-এর Settings খুলবে
+window.toggleOwnerRoomSettings = async function () {
+  try {
+    const roomId = window.currentRoomId;
+    const user = auth.currentUser;
+
+    if (!roomId || !user) {
+      alert("রুমে লগইন করে প্রবেশ করুন।");
+      return;
+    }
+
+    const roomSnap = await getDoc(doc(db, "rooms", roomId));
+
+    if (!roomSnap.exists()) {
+      alert("রুম পাওয়া যায়নি।");
+      return;
+    }
+
+    if (roomSnap.data().createdBy !== user.uid) {
+      alert("শুধু Room Owner Settings ব্যবহার করতে পারবেন।");
+      return;
+    }
+
+    const panel = document.getElementById("owner-room-settings");
+
+    if (panel) {
+      panel.style.display =
+        panel.style.display === "none" ? "block" : "none";
+    }
+
+  } catch (error) {
+    alert("Settings সমস্যা: " + error.message);
+  }
+};
+
+
+// Owner Private PIN সেট করবে
+window.setRoomPrivate = async function () {
+  const user = auth.currentUser;
+  const roomId = window.currentRoomId;
+  const pinInput = document.getElementById("room-private-pin");
+  const pin = pinInput.value.trim();
+
+  if (!user || !roomId) {
+    alert("আগে রুমে প্রবেশ করুন।");
+    return;
+  }
+
+  if (!/^\d{4,8}$/.test(pin)) {
+    alert("৪ থেকে ৮ সংখ্যার PIN লিখুন।");
+    return;
+  }
+
+  try {
+    const roomRef = doc(db, "rooms", roomId);
+    const roomSnap = await getDoc(roomRef);
+
+    if (!roomSnap.exists() ||
+        roomSnap.data().createdBy !== user.uid) {
+      throw new Error("শুধু Room Owner PIN সেট করতে পারবেন।");
+    }
+
+    const idToken = await user.getIdToken();
+
+    const response = await fetch(TOKEN_SERVER + "/set-room-pin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify({
+        roomId: roomId,
+        pin: pin
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "PIN সেট করা যায়নি।");
+    }
+
+    try {
+      await updateDoc(roomRef, {
+        isPrivate: true
+      });
+    } catch (error) {
+      // Firestore আপডেট ব্যর্থ হলে PIN মুছে ফেলার চেষ্টা
+      await fetch(TOKEN_SERVER + "/clear-room-pin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + idToken
+        },
+        body: JSON.stringify({ roomId: roomId })
+      });
+
+      throw error;
+    }
+
+    pinInput.value = "";
+    alert("রুম Private হয়েছে। এখন PIN ছাড়া অন্যরা ঢুকতে পারবে না।");
+
+  } catch (error) {
+    alert("সমস্যা: " + error.message);
+  }
+};
+
+
+// Owner Private Lock খুলে Public করবে
+window.unlockRoomPrivate = async function () {
+  const user = auth.currentUser;
+  const roomId = window.currentRoomId;
+
+  if (!user || !roomId) {
+    alert("আগে রুমে প্রবেশ করুন।");
+    return;
+  }
+
+  if (!confirm("রুমটি Public করতে চান?")) return;
+
+  try {
+    const roomRef = doc(db, "rooms", roomId);
+    const roomSnap = await getDoc(roomRef);
+
+    if (!roomSnap.exists() ||
+        roomSnap.data().createdBy !== user.uid) {
+      throw new Error("শুধু Room Owner Lock খুলতে পারবেন।");
+    }
+
+    const idToken = await user.getIdToken();
+
+    // আগে Firestore-এ Public করা হবে
+    await updateDoc(roomRef, {
+      isPrivate: false
+    });
+
+    // এরপর Cloudflare KV থেকে PIN মুছে ফেলা হবে
+    const response = await fetch(TOKEN_SERVER + "/clear-room-pin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify({
+        roomId: roomId
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "PIN মুছতে সমস্যা হয়েছে।");
+    }
+
+    document.getElementById("room-private-pin").value = "";
+    alert("রুম এখন Public হয়েছে।");
+
+  } catch (error) {
+    alert("সমস্যা: " + error.message);
+  }
+};
+ 
 </script>
 </body>
 </html>
