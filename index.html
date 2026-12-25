@@ -666,6 +666,31 @@ nav button.active .nav-icon{
 
 
  
+
+/* LAKA ME PAGE */
+#me-page{display:none;max-width:600px;margin:0 auto;padding:18px 16px 105px;min-height:75vh}
+.me-name{font-size:21px;font-weight:800;margin:5px 0 16px;color:#fff}
+.me-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:160px;padding:20px;border-radius:22px;background:linear-gradient(135deg,#251044,#54258e,#17102f);border:1px solid #b77aff65;box-shadow:0 8px 26px #0007;overflow:hidden}
+.me-banner:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#b15cff22;right:35px;top:-100px}
+.me-uid{position:relative;z-index:1;font-size:14px;font-weight:700;color:#eadbff;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.me-copy{border:0;border-radius:8px;background:#ffffff20;color:#fff;padding:7px 9px}
+.me-editline{position:relative;z-index:1;margin-top:15px;font-size:12px;color:#d6baff}
+.me-avatar-wrap{position:relative;z-index:1;flex:0 0 94px;height:94px}
+.me-avatar{width:94px;height:94px;border-radius:50%;object-fit:cover;border:3px solid #d5a6ff;background:#32204e;display:flex;align-items:center;justify-content:center;font-size:38px}
+.me-photo-edit{position:absolute;right:-2px;bottom:0;border:2px solid #251044;background:#a65cff;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px}
+.me-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.me-stat{border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#261643,#171027);padding:14px 5px;text-align:center;color:#fff}
+.me-stat strong{display:block;font-size:19px;color:#e2c5ff}.me-stat span{font-size:12px;color:#cbb8e8}
+.me-edit-action{display:block;width:100%;margin:0 0 16px;padding:12px;border:1px solid #a66aff66;border-radius:12px;background:#ffffff0d;color:#eadbff;font-weight:700}
+.me-menu{border:1px solid #ffffff18;border-radius:17px;background:#171027;overflow:hidden}
+.me-menu-row{width:100%;display:flex;align-items:center;gap:13px;padding:16px 15px;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:#fff;text-align:left;font-size:14px}
+.me-menu-row:last-child{border-bottom:0}.me-menu-icon{width:25px;text-align:center;font-size:19px}.me-menu-label{flex:1}.me-chevron{color:#bda0e8;font-size:22px}
+#me-edit-modal{display:none;position:fixed;inset:0;z-index:3000;background:#080510dd;padding:22px;align-items:center;justify-content:center}
+#me-edit-card{width:100%;max-width:420px;background:#211536;border:1px solid #b77aff66;border-radius:20px;padding:20px;box-shadow:0 12px 40px #000}
+#me-edit-card input{width:100%;padding:13px;margin:9px 0;border:1px solid #ffffff25;border-radius:10px;background:#100d27;color:#fff}
+.me-save{width:100%;padding:13px;border:0;border-radius:12px;background:#9654e8;color:white;font-weight:800;margin-top:10px}
+.me-cancel{width:100%;padding:11px;border:1px solid #ffffff25;border-radius:12px;background:transparent;color:#fff;margin-top:8px}
+
 </style>
 </head>
 
@@ -732,7 +757,7 @@ nav button.active .nav-icon{
   <div class="setup-card">
    <div class="setup-avatar" id="setup-avatar">👤</div>
    <label for="setup-photo" class="setup-photo-btn">📷 Profile Picture নির্বাচন</label>
-   <input type="file" id="setup-photo" accept="image/*" style="display:none" onchange="previewSetupPhoto(event)">
+   <input type="file" id="setup-photo" accept="image/*" capture="user" style="display:none" onchange="previewSetupPhoto(event)">
    <label class="field-label" for="setup-name">আপনার নাম</label>
    <input id="setup-name" type="text" placeholder="Your Name" maxlength="30" autocomplete="name">
    <span class="field-label">Gender নির্বাচন করুন</span>
@@ -745,12 +770,6 @@ nav button.active .nav-icon{
    <label class="field-label" for="setup-country">🌍 Country</label>
    <select id="setup-country">
     <option value="">দেশ নির্বাচন করুন</option>
-    <option value="Bangladesh|🇧🇩">🇧🇩 Bangladesh</option>
-    <option value="Saudi Arabia|🇸🇦">🇸🇦 Saudi Arabia</option>
-<option value="Palestine, State of|🇵🇸">🇵🇸 Palestine, State of</option>
-<option value="Pakistan|🇵🇰">🇵🇰 Pakistan</option>
-<option value="United Arab Emirates|🇦🇪">🇦🇪 United Arab Emirates</option>
-    
     <option value="Afghanistan|🇦🇫">🇦🇫 Afghanistan</option>
     <option value="Albania|🇦🇱">🇦🇱 Albania</option>
     <option value="Algeria|🇩🇿">🇩🇿 Algeria</option>
@@ -768,6 +787,7 @@ nav button.active .nav-icon{
     <option value="Azerbaijan|🇦🇿">🇦🇿 Azerbaijan</option>
     <option value="Bahamas|🇧🇸">🇧🇸 Bahamas</option>
     <option value="Bahrain|🇧🇭">🇧🇭 Bahrain</option>
+    <option value="Bangladesh|🇧🇩">🇧🇩 Bangladesh</option>
     <option value="Barbados|🇧🇧">🇧🇧 Barbados</option>
     <option value="Belarus|🇧🇾">🇧🇾 Belarus</option>
     <option value="Belgium|🇧🇪">🇧🇪 Belgium</option>
@@ -858,6 +878,7 @@ nav button.active .nav-icon{
     <option value="Iraq|🇮🇶">🇮🇶 Iraq</option>
     <option value="Ireland|🇮🇪">🇮🇪 Ireland</option>
     <option value="Isle of Man|🇮🇲">🇮🇲 Isle of Man</option>
+    <option value="Israel|🇮🇱">🇮🇱 Israel</option>
     <option value="Italy|🇮🇹">🇮🇹 Italy</option>
     <option value="Jamaica|🇯🇲">🇯🇲 Jamaica</option>
     <option value="Japan|🇯🇵">🇯🇵 Japan</option>
@@ -916,7 +937,9 @@ nav button.active .nav-icon{
     <option value="Northern Mariana Islands|🇲🇵">🇲🇵 Northern Mariana Islands</option>
     <option value="Norway|🇳🇴">🇳🇴 Norway</option>
     <option value="Oman|🇴🇲">🇴🇲 Oman</option>
+    <option value="Pakistan|🇵🇰">🇵🇰 Pakistan</option>
     <option value="Palau|🇵🇼">🇵🇼 Palau</option>
+    <option value="Palestine, State of|🇵🇸">🇵🇸 Palestine, State of</option>
     <option value="Panama|🇵🇦">🇵🇦 Panama</option>
     <option value="Papua New Guinea|🇵🇬">🇵🇬 Papua New Guinea</option>
     <option value="Paraguay|🇵🇾">🇵🇾 Paraguay</option>
@@ -941,6 +964,7 @@ nav button.active .nav-icon{
     <option value="Samoa|🇼🇸">🇼🇸 Samoa</option>
     <option value="San Marino|🇸🇲">🇸🇲 San Marino</option>
     <option value="Sao Tome and Principe|🇸🇹">🇸🇹 Sao Tome and Principe</option>
+    <option value="Saudi Arabia|🇸🇦">🇸🇦 Saudi Arabia</option>
     <option value="Senegal|🇸🇳">🇸🇳 Senegal</option>
     <option value="Serbia|🇷🇸">🇷🇸 Serbia</option>
     <option value="Seychelles|🇸🇨">🇸🇨 Seychelles</option>
@@ -978,6 +1002,7 @@ nav button.active .nav-icon{
     <option value="Türkiye|🇹🇷">🇹🇷 Türkiye</option>
     <option value="Uganda|🇺🇬">🇺🇬 Uganda</option>
     <option value="Ukraine|🇺🇦">🇺🇦 Ukraine</option>
+    <option value="United Arab Emirates|🇦🇪">🇦🇪 United Arab Emirates</option>
     <option value="United Kingdom|🇬🇧">🇬🇧 United Kingdom</option>
     <option value="United States|🇺🇸">🇺🇸 United States</option>
     <option value="United States Minor Outlying Islands|🇺🇲">🇺🇲 United States Minor Outlying Islands</option>
@@ -1193,28 +1218,74 @@ background:#171326;padding:15px;border-radius:15px;">
  <div class="info">🌐 LAKA VOICE CHAT • GLOBAL COMMUNITY</div>
  <footer></footer>
 </main>
+
+<section id="me-page">
+ <div class="me-name" id="me-display-name">User</div>
+ <div class="me-banner">
+  <div style="min-width:0;position:relative;z-index:1">
+   <div class="me-uid">UID: <span id="me-public-uid">--------</span> <button class="me-copy" onclick="copyMyPublicUid()" aria-label="Copy UID">▢</button></div>
+   <div class="me-editline">LAKA VOICE CHAT MEMBER</div>
+  </div>
+  <div class="me-avatar-wrap">
+   <img id="me-avatar" class="me-avatar" alt="Profile picture" src="" style="display:none">
+   <div id="me-avatar-placeholder" class="me-avatar">👤</div>
+   <button class="me-photo-edit" onclick="document.getElementById('me-photo-input').click()" aria-label="Edit profile picture">✎</button>
+   <input id="me-photo-input" type="file" accept="image/*" hidden onchange="handleMePhoto(event)">
+  </div>
+ </div>
+ <button class="me-edit-action" onclick="openMeEdit()">✎　Edit Profile</button>
+ <div class="me-stats">
+  <button class="me-stat" onclick="openMeStat('Intimacy')"><strong id="me-intimacy">0</strong><span>Intimacy</span></button>
+  <button class="me-stat" onclick="openMeStat('Fans')"><strong id="me-fans">0</strong><span>Fans</span></button>
+  <button class="me-stat" onclick="openMeStat('Following')"><strong id="me-following">0</strong><span>Following</span></button>
+ </div>
+ <div class="me-menu">
+  <button class="me-menu-row" onclick="openMeFeature('Invite & Earn Coins')"><span class="me-menu-icon">🎁</span><span class="me-menu-label">Invite & Earn Coins</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Wallet')"><span class="me-menu-icon">💎</span><span class="me-menu-label">Wallet</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('SVIP')"><span class="me-menu-icon">👑</span><span class="me-menu-label">SVIP</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Level')"><span class="me-menu-icon">🏆</span><span class="me-menu-label">Level</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Store')"><span class="me-menu-icon">🛍️</span><span class="me-menu-label">Store</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Couple')"><span class="me-menu-icon">💑</span><span class="me-menu-label">Couple</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Friends')"><span class="me-menu-icon">👥</span><span class="me-menu-label">Friends</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Family')"><span class="me-menu-icon">🏠</span><span class="me-menu-label">Family</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Medal')"><span class="me-menu-icon">🥇</span><span class="me-menu-label">Medal</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Settings')"><span class="me-menu-icon">⚙️</span><span class="me-menu-label">Settings</span><span class="me-chevron">›</span></button>
+  <button class="me-menu-row" onclick="openMeFeature('Feedback')"><span class="me-menu-icon">✉️</span><span class="me-menu-label">Feedback</span><span class="me-chevron">›</span></button>
+ </div>
+</section>
+<div id="me-edit-modal">
+ <div id="me-edit-card">
+  <h2 style="margin:0 0 12px">Edit Profile</h2>
+  <label for="me-edit-name">Name</label>
+  <input id="me-edit-name" maxlength="30" placeholder="Your name">
+  <p style="font-size:12px;color:#cbb8e8">Only your name and profile picture can be changed. Gender, Birthday, Country and UID are locked.</p>
+  <button class="me-save" onclick="saveMeProfile()">Save Changes</button>
+  <button class="me-cancel" onclick="closeMeEdit()">Cancel</button>
+ </div>
+</div>
+
 <nav>
- <button class="active" onclick="alert('Home')">
+ <button class="active" data-app-tab="Home" onclick="showAppTab('Home')">
   <span class="nav-icon">⌂</span>
   <span>Home</span>
  </button>
 
- <button onclick="alert('Discover')">
+ <button data-app-tab="Discover" onclick="showAppTab('Discover')">
   <span class="nav-icon">◈</span>
   <span>Discover</span>
  </button>
 
- <button onclick="alert('Event')">
+ <button data-app-tab="Event" onclick="showAppTab('Event')">
   <span class="nav-icon">🎟</span>
   <span>Event</span>
  </button>
 
- <button onclick="alert('Messages')">
+ <button data-app-tab="Message" onclick="showAppTab('Message')">
   <span class="nav-icon">📩</span>
-  <span>Messages</span>
+  <span>Message</span>
  </button>
 
- <button onclick="alert('Profile')">
+ <button data-app-tab="Me" onclick="showAppTab('Me')">
   <span class="nav-icon">♙</span>
   <span>Me</span>
  </button>
@@ -2877,6 +2948,80 @@ window.unlockRoomPrivate = async function () {
   }
 };
  
+
+// LAKA Me page navigation and profile controls
+window.showAppTab = function(tab){
+ const main=document.querySelector('#home-screen main');
+ const me=document.getElementById('me-page');
+ if(main) main.style.display=tab==='Me'?'none':'block';
+ if(me) me.style.display=tab==='Me'?'block':'none';
+ document.querySelectorAll('nav button[data-app-tab]').forEach(b=>b.classList.toggle('active',b.dataset.appTab===tab));
+ if(tab==='Me') loadMePage();
+ if(tab==='Discover'||tab==='Event'||tab==='Message') alert(tab+' page is not connected yet.');
+};
+window.loadMePage=async function(){
+ const user=auth.currentUser;if(!user)return;
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists())return;
+  const p=snap.data();
+  const name=document.getElementById('me-display-name');if(name)name.textContent=p.name||user.displayName||'User';
+  const uid=document.getElementById('me-public-uid');if(uid)uid.textContent=p.publicUid||'--------';
+  const photo=document.getElementById('me-avatar'),placeholder=document.getElementById('me-avatar-placeholder');
+  if(p.photoURL&&photo){photo.src=p.photoURL;photo.style.display='block';if(placeholder)placeholder.style.display='none';}
+  else if(photo){photo.style.display='none';if(placeholder)placeholder.style.display='flex';}
+  const intimacy=document.getElementById('me-intimacy');if(intimacy)intimacy.textContent=Number(p.intimacy||0).toLocaleString();
+  const fans=document.getElementById('me-fans');if(fans)fans.textContent=Number(p.fansCount||0).toLocaleString();
+  const following=document.getElementById('me-following');if(following)following.textContent=Number(p.followingCount||0).toLocaleString();
+  const editName=document.getElementById('me-edit-name');if(editName)editName.value=p.name||'';
+ }catch(e){console.error('Me page:',e);}
+};
+window.copyMyPublicUid=async function(){
+ const value=document.getElementById('me-public-uid')?.textContent||'';if(!value||value==='--------')return alert('UID পাওয়া যায়নি।');
+ try{await navigator.clipboard.writeText(value);alert('UID copied!');}catch(e){alert('UID: '+value);}
+};
+window.openMeEdit=function(){document.getElementById('me-edit-modal').style.display='flex';};
+window.closeMeEdit=function(){document.getElementById('me-edit-modal').style.display='none';};
+window.handleMePhoto=function(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Please select an image.');event.target.value='';return;}
+ if(file.size>5*1024*1024){alert('Image must be under 5 MB.');event.target.value='';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const image=new Image();
+  image.onload=()=>{
+   const size=220,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+   const ctx=canvas.getContext('2d');const scale=Math.max(size/image.width,size/image.height);
+   const w=image.width*scale,h=image.height*scale;
+   ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h);
+   // ছোট JPEG রাখলে Firestore document size limit অতিক্রমের ঝুঁকি কমে।
+   window.mePendingPhoto=canvas.toDataURL('image/jpeg',0.62);
+   const img=document.getElementById('me-avatar'),ph=document.getElementById('me-avatar-placeholder');
+   img.src=window.mePendingPhoto;img.style.display='block';if(ph)ph.style.display='none';
+  };
+  image.onerror=()=>alert('ছবিটি খোলা যায়নি। অন্য ছবি নির্বাচন করুন.');
+  image.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+};
+window.saveMeProfile=async function(){
+ const user=auth.currentUser;if(!user)return alert('Please login first.');
+ const input=document.getElementById('me-edit-name');const name=(input?.value||'').trim();
+ if(name.length<2||name.length>30)return alert('Name must be 2–30 characters.');
+ if(typeof basicNameCheck==='function'){const err=basicNameCheck(name);if(err)return alert(err);}
+ try{
+  const ref=doc(db,'users',user.uid);const update={name,updatedAt:serverTimestamp()};if(window.mePendingPhoto)update.photoURL=window.mePendingPhoto;
+  await updateDoc(ref,update);window.mePendingPhoto='';closeMeEdit();await loadMePage();await loadMyProfile(user);alert('Profile updated!');
+ }catch(e){alert('Could not update profile: '+e.message);}
+};
+window.openMeStat=function(which){
+ if(which==='Fans'||which==='Following'){alert(which+' list is not connected yet.');return;}
+ alert('Intimacy details are not connected yet.');
+};
+window.openMeFeature=function(which){
+ if(which==='Friends'){window.showAppTab('Home');setTimeout(()=>{const f=document.getElementById('friends-section');if(f)f.scrollIntoView({behavior:'smooth'});},100);return;}
+ alert(which+' is shown here, but its service/backend is not connected yet.');
+};
+
 </script>
 </body>
 </html>
