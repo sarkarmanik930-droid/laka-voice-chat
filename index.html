@@ -795,7 +795,22 @@ background:#171326;padding:15px;border-radius:15px;">
     </div>
  </div>
   
+<div id="owner-room-settings" style="display:none;background:#30254c;padding:14px;border-radius:12px;margin-top:10px">
 
+  <h3>⚙️ Room Owner Settings</h3>
+
+  <input id="room-private-pin"
+    type="password"
+    inputmode="numeric"
+    maxlength="8"
+    placeholder="৪–৮ সংখ্যার PIN লিখুন"
+    style="width:100%;padding:12px;border-radius:10px;border:0">
+
+  <button onclick="setRoomPrivate()">🔒 Set Private PIN</button>
+
+  <button onclick="unlockRoomPrivate()">🔓 Make Room Public</button>
+
+</div>
   <div id="room-menu" style="display:none;background:#30254c;padding:12px;border-radius:12px">
     <button onclick="shareRoom()">Share Room</button>
     <button onclick="leaveRoom()">Leave Room</button>
