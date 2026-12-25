@@ -1829,6 +1829,27 @@ window.join = async function (roomName, roomId) {
 
     showStatus("রুমে যোগ হচ্ছে...");
 
+
+
+   let roomPin = "";
+
+if (roomId) {
+  const roomRef = doc(db, "rooms", roomId);
+  const roomSnap = await getDoc(roomRef);
+
+  if (!roomSnap.exists() || roomSnap.data().isOpen !== true) {
+    throw new Error("রুমটি পাওয়া যায়নি বা বন্ধ আছে।");
+  }
+
+  if (roomSnap.data().isPrivate === true) {
+    roomPin = prompt("🔒 Private Room PIN লিখুন:");
+
+    if (!roomPin) {
+      throw new Error("PIN ছাড়া Private Room-এ প্রবেশ করা যাবে না।");
+    }
+  }
+}
+
     const idToken = await auth.currentUser.getIdToken();
 
     const response = await fetch(TOKEN_SERVER + "/token", {
