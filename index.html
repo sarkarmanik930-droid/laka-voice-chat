@@ -556,6 +556,93 @@ nav button.active .nav-icon{
 #home-screen.room-hidden {
   display: none !important;
 }
+
+/* LAKA LOGIN SCREEN */
+#login-screen{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:20px 18px 35px;
+  text-align:center;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 25%,#8d24ff 0%,transparent 45%),
+    radial-gradient(ellipse at 50% 80%,#5811a5 0%,transparent 50%),
+    linear-gradient(160deg,#090020,#16003c,#08001d);
+}
+#login-screen .login-top{
+  display:flex;
+  justify-content:flex-end;
+}
+#login-screen .login-title{
+  font-size:48px;
+  font-weight:900;
+  color:#fff;
+  text-shadow:0 0 15px #bd65ff,0 0 30px #8c20ff;
+  margin-top:25px;
+}
+#login-screen .login-mic{
+  font-size:105px;
+  filter:drop-shadow(0 0 20px #c44aff);
+}
+#login-screen .login-subtitle{
+  font-size:17px;
+  color:#f3d9ff;
+  line-height:1.6;
+}
+#login-screen .login-buttons{
+  margin-top:25px;
+}
+#login-screen .login-google{
+  width:100%;
+  padding:17px;
+  border:0;
+  border-radius:40px;
+  background:white;
+  color:#222;
+  font-size:17px;
+  font-weight:bold;
+}
+#login-screen .login-phone{
+  width:100%;
+  padding:17px;
+  margin-top:14px;
+  border:2px solid #d17aff;
+  border-radius:40px;
+  background:linear-gradient(100deg,#a000ff,#6200d9);
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+}
+#login-screen .login-extra{
+  display:flex;
+  gap:12px;
+  margin-top:20px;
+}
+#login-screen .login-extra div{
+  flex:1;
+  padding:17px 8px;
+  border:1px solid #a94dff;
+  border-radius:17px;
+  background:#420b78;
+  font-size:13px;
+}
+#login-screen .login-footer{
+  color:#d9c7ef;
+  font-size:12px;
+  margin-top:25px;
+}
+#home-screen{
+  display:none;
+}
+#home-screen .hero .btn.google,
+#home-screen .hero .btn.phone,
+#home-screen #recaptcha-container{
+  display:none;
+}
+
+ 
 </style>
 </head>
 
