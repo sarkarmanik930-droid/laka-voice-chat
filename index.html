@@ -1852,14 +1852,20 @@ if (roomId) {
 
     const idToken = await auth.currentUser.getIdToken();
 
-    const response = await fetch(TOKEN_SERVER + "/token", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + idToken
-      },
-      body: JSON.stringify({ roomName })
-    });
+
+
+   const response = await fetch(TOKEN_SERVER + "/token", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + idToken
+  },
+  body: JSON.stringify({
+    roomName,
+    roomId: roomId || "",
+    pin: roomPin
+  })
+});
 
     const data = await response.json();
 
