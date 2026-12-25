@@ -584,8 +584,49 @@ nav button.active .nav-icon{
  <button class="add-room" onclick="openCreateRoom()">+</button>
  <button class="search-btn" onclick="openSearch()">⌕</button>
 </header>
+  
+ 
+
+
+
+  
 <main>
 
+
+
+
+
+ 
+<div id="search-panel"
+style="max-height:0;opacity:0;overflow:hidden;
+transition:max-height .5s ease,opacity .5s ease;margin:0;
+background:#171326;padding:15px;border-radius:15px;">
+
+  <h2>🔍 Find Friends</h2>
+
+  <input id="friend-search"
+  placeholder="নাম অথবা Public UID লিখুন"
+  style="width:100%;padding:14px;border-radius:10px;border:0">
+
+  <button class="btn phone"
+  onclick="searchFriend()">Search Friends</button>
+
+  <div id="search-results"></div>
+
+  <hr style="margin:20px 0;border-color:#ffffff33">
+
+  <h2>🎙️ Find Voice Room</h2>
+
+  <input id="room-search"
+  placeholder="Room ID লিখুন"
+  style="width:100%;padding:14px;border-radius:10px;border:0">
+
+  <button class="btn phone"
+  onclick="searchVoiceRoom()">Search Room</button>
+
+  <div id="room-search-results"></div>
+
+</div>
 
  
 
@@ -673,22 +714,6 @@ nav button.active .nav-icon{
   <div id="my-profile"></div>
 
 
-<div id="search-panel"
-style="max-height:0;opacity:0;overflow:hidden;
-transition:max-height .5s ease,opacity .5s ease;margin:0;">
-
-  <h2>🔍 Find Friends</h2>
-
-  <input id="friend-search"
-  placeholder="নাম অথবা UID লিখুন"
-  style="width:100%;padding:14px;border-radius:10px;border:0">
-
-  <button class="btn phone"
-  onclick="searchFriend()">Search</button>
-
-  <div id="search-results"></div>
-
-</div>
  
 
 
