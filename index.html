@@ -642,6 +642,98 @@ nav button.active .nav-icon{
   display:none;
 }
 
+/* LAKA ACCOUNT SETUP DESIGN */
+#account-setup {
+  min-height:100vh;
+  padding:35px 20px;
+  text-align:center;
+  color:white;
+  background:
+    radial-gradient(circle at top,#7624c9,transparent 50%),
+    linear-gradient(160deg,#090020,#1b0640,#08001d);
+}
+
+#account-setup h1 {
+  font-size:27px;
+  font-weight:900;
+  margin-top:25px;
+  color:#fff;
+  text-shadow:0 0 15px #b44cff;
+}
+
+#account-setup h2 {
+  font-size:25px;
+  margin-top:35px;
+}
+
+#account-setup p {
+  color:#d9c4ef;
+  font-size:13px;
+}
+
+#account-setup .setup-card {
+  margin:30px auto;
+  padding:25px 18px;
+  max-width:420px;
+  border:1px solid #a94dff;
+  border-radius:22px;
+  background:#ffffff12;
+}
+
+#account-setup .setup-avatar {
+  width:110px;
+  height:110px;
+  margin:0 auto 15px;
+  border-radius:50%;
+  border:3px solid #c56aff;
+  background:#35105d;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:55px;
+  overflow:hidden;
+}
+
+#account-setup .setup-avatar img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+#account-setup .setup-photo-btn {
+  display:inline-block;
+  padding:11px 20px;
+  margin-bottom:25px;
+  border-radius:25px;
+  background:#7516c9;
+  color:white;
+}
+
+#account-setup input:not([type="file"]) {
+  width:100%;
+  padding:15px;
+  margin:9px 0;
+  border:1px solid #a94dff;
+  border-radius:12px;
+  background:#16072d;
+  color:white;
+  font-size:15px;
+  box-sizing:border-box;
+}
+
+#account-setup button {
+  width:100%;
+  max-width:420px;
+  padding:16px;
+  border:0;
+  border-radius:30px;
+  background:linear-gradient(100deg,#a000ff,#6200d9);
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+}
+
+
  
 </style>
 </head>
@@ -696,6 +788,62 @@ nav button.active .nav-icon{
 
 </div>
 <!-- END LAKA LOGIN PAGE -->
+
+
+ 
+
+<!-- LAKA ACCOUNT SETUP -->
+<div id="account-setup" style="display:none">
+
+  <h1>👑 LAKA VOICE CHAT</h1>
+  <h2>Account Setup</h2>
+  <p>Complete your profile to get started</p>
+
+  <div class="setup-card">
+
+    <div class="setup-avatar" id="setup-avatar">
+      👤
+    </div>
+
+    <label for="setup-photo" class="setup-photo-btn">
+      📷 Change Photo
+    </label>
+
+    <input
+      type="file"
+      id="setup-photo"
+      accept="image/*"
+      style="display:none"
+      onchange="previewSetupPhoto(event)"
+    >
+
+    <input
+      id="setup-name"
+      type="text"
+      placeholder="Your Display Name"
+      maxlength="30"
+    >
+
+    <input
+      id="setup-public-uid"
+      type="text"
+      placeholder="Public User ID"
+      readonly
+    >
+
+    <p>This name and ID will be visible to other users.</p>
+
+  </div>
+
+  <button onclick="completeAccountSetup()">
+    Continue ➜
+  </button>
+
+</div>
+<!-- END ACCOUNT SETUP -->
+ 
+
+
  
  
  <div id="home-screen">
