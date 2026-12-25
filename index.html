@@ -1283,118 +1283,37 @@ window.acceptFriendRequest = async function (requestId) {
     alert("সমস্যা: " + error.message);
   }
 };
+
+
 onAuthStateChanged(auth, (user) => {
   const welcome = document.getElementById("welcome");
-  if (welcome) welcome.textContent = user ? `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}` : "লগইন করুন";
- async function loadMyProfile(user) {
-  try {
-    const profileRef = doc(db, "users", user.uid);
 
-    // প্রথমে সাধারণ Profile তথ্য সংরক্ষণ
-    await setDoc(profileRef, {
-      uid: user.uid,
-      name: user.displayName || "",
-      email: user.email || "",
-      phone: user.phoneNumber || "",
-      photoURL: user.photoURL || "",
-      updatedAt: serverTimestamp()
-    }, { merge: true });
-
-    // এরপর শুধু Public UID তৈরি ও সংরক্ষণ
-    await runTransaction(db, async (transaction) => {
-      const profileSnap = await transaction.get(profileRef);
-
-      if (!profileSnap.exists()) {
-        throw new Error("Profile পাওয়া যায়নি।");
-      }
-
-      const profile = profileSnap.data();
-
-      if (profile.publicUid) return;
-
-      let publicUid;
-      let uidRef;
-      let uidSnap;
-
-      if (user.uid === SUPER_ADMIN_UID) {
-        publicUid = "FFM";
-        uidRef = doc(db, "publicUids", publicUid);
-        uidSnap = await transaction.get(uidRef);
-
-        if (uidSnap.exists() &&
-            uidSnap.data().authUid !== user.uid) {
-          throw new Error("FFM UID অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।");
-        }
-      } else {
-        for (let i = 0; i < 30; i++) {
-          publicUid = String(
-            Math.floor(10000000 + Math.random() * 90000000)
-          );
-
-          uidRef = doc(db, "publicUids", publicUid);
-          uidSnap = await transaction.get(uidRef);
-
-          if (!uidSnap.exists()) break;
-
-          uidRef = null;
-        }
-
-        if (!uidRef) {
-          throw new Error("ইউনিক UID তৈরি করা যায়নি। আবার চেষ্টা করুন।");
-        }
-      }
-
-      // Profile-এ শুধু publicUid পরিবর্তন হবে
-      transaction.update(profileRef, {
-        publicUid: publicUid
-      });
-
-      if (!uidSnap.exists()) {
-        transaction.set(uidRef, {
-          authUid: user.uid
-        });
-      }
-    });
-
-    const profileSnap = await getDoc(profileRef);
-    const profile = profileSnap.data() || {};
-
-    if (!myProfile) return;
-
-    myProfile.textContent = "";
-
-    const name = document.createElement("p");
-    name.textContent = "নাম: " + (profile.name || "নেই");
-
-    const uid = document.createElement("p");
-    uid.textContent = "UID: " + (profile.publicUid || "নেই");
-
-    const email = document.createElement("p");
-    email.textContent = "Email: " + (profile.email || "নেই");
-
-    myProfile.append(name, uid, email);
-
-  } catch (error) {
-    console.error("Public UID error:", error);
-
-    if (myProfile) {
-      myProfile.textContent = "Profile সমস্যা: " + error.message;
-    }
+  if (welcome) {
+    welcome.textContent = user
+      ? `স্বাগতম, ${user.displayName || user.phoneNumber || user.email || "ব্যবহারকারী"}`
+      : "লগইন করুন";
   }
-             }
-if (friendsSection) {
-  friendsSection.style.display = user ? "block" : "none";
-}
-console.log("Friends section:", friendsSection, "User:", user);
-if (user) {
-  loadMyProfile(user);
-loadFriendRequests();
- loadMyFriends();
- openSharedRoomIfNeeded(user);
-}
-  if (signoutButton) signoutButton.style.display = user ? "inline-block" : "none";
+
+  if (friendsSection) {
+    friendsSection.style.display = user ? "block" : "none";
+  }
+
+  console.log("Friends section:", friendsSection, "User:", user);
+
+  if (user) {
+    loadMyProfile(user);
+    loadFriendRequests();
+    loadMyFriends();
+    openSharedRoomIfNeeded(user);
+  }
+
+  if (signoutButton) {
+    signoutButton.style.display = user ? "inline-block" : "none";
+  }
 });
 
+
+ 
 window.googleLogin = async function () {
   try {
     await signInWithPopup(auth, googleProvider);
