@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#100d27">
 <title>LAKA VOICE CHAT</title>
-<meta name="laka-build" content="updated-group-member-profile-card-v2">
+<meta name="laka-build" content="group-dashboard-member-card-seat-menu-room-chat-step4-v3">
 
 <style>
 *{box-sizing:border-box}
@@ -521,6 +521,35 @@ nav button.active .nav-icon{
 .emoji-grid button:active{
   transform:scale(.85);
 }
+/* Neon seat action menu — matched to the supplied reference */
+#seat-control-modal{
+ position:fixed;inset:0;z-index:25000;display:none;align-items:center;justify-content:center;
+ padding:20px;background:rgba(8,0,28,.48);backdrop-filter:blur(5px);
+}
+#seat-control-modal .seat-control-card{
+ width:min(310px,86vw);display:flex;flex-direction:column;gap:9px;padding:7px;
+ border-radius:25px;background:rgba(24,0,54,.92);border:2px solid #b800ff;
+ box-shadow:0 0 10px #e000ff,0 0 25px #8b00ff, inset 0 0 14px #8c00ff66;
+}
+#seat-control-modal .seat-control-action{
+ width:100%;min-height:62px;display:flex;align-items:center;justify-content:center;gap:12px;
+ border:2px solid rgba(255,255,255,.72);border-radius:999px;color:#fff;
+ font-size:clamp(17px,4.8vw,21px);font-weight:800;letter-spacing:.1px;
+ text-shadow:0 1px 2px #333;box-shadow:inset 0 2px 5px #ffffff88,0 3px 8px #0008;
+}
+#seat-control-modal .seat-control-green{background:linear-gradient(180deg,#22ff69 0%,#00bd39 55%,#008b2c 100%);border-color:#83ff9c;box-shadow:0 0 9px #00ff55,inset 0 2px 5px #ffffff99,0 3px 8px #0008}
+#seat-control-modal .seat-control-orange{background:linear-gradient(180deg,#ffb51b 0%,#ff7900 55%,#d94a00 100%);border-color:#ffe16c;box-shadow:0 0 9px #ff9a00,inset 0 2px 5px #ffffff99,0 3px 8px #0008}
+#seat-control-modal .seat-control-pink{background:linear-gradient(180deg,#ff2791 0%,#f00067 55%,#bd004e 100%);border-color:#ff8ac5;box-shadow:0 0 9px #ff168d,inset 0 2px 5px #ffffff99,0 3px 8px #0008}
+#seat-control-modal .seat-control-icon{width:34px;display:inline-flex;align-items:center;justify-content:center;font-size:27px;line-height:1}
+#seat-control-modal .seat-control-divider{height:35px;width:2px;background:#fff;opacity:.9}
+#seat-control-modal .seat-control-label{min-width:145px;text-align:left}
+#seat-control-modal .seat-control-action:active{transform:scale(.97);filter:brightness(1.08)}
+.room-action-menu{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:12px;z-index:35000;display:flex;align-items:center;justify-content:space-around;gap:10px;width:min(94vw,520px);padding:18px 10px 14px;background:#f4f2f8;color:#171323;border-radius:0 0 24px 24px;box-shadow:0 12px 30px #0007}
+.room-action-menu button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;color:#171323;font-size:16px;padding:5px;cursor:pointer}
+.room-menu-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#111;font-size:28px;box-shadow:0 2px 8px #00000010}
+.room-menu-icon.room-exit-icon{color:#e33434}
+
+
 #seat-grid .seat{
 
  
@@ -1270,7 +1299,7 @@ background:#171326;padding:15px;border-radius:15px;">
 
   
  <div style="display:flex;justify-content:space-between;align-items:center">
-    <div style="display:flex;align-items:center;gap:8px;min-width:0"><h2 id="current-room" onclick="openCurrentGroupActions()" style="cursor:pointer;margin:0">Voice Room</h2><button id="current-group-join-btn" onclick="inviteToCurrentGroup()" title="Invite to Join" aria-label="Invite to Join" style="border:0;border-radius:50%;background:linear-gradient(135deg,#a855f7,#6d28d9);color:#fff;width:30px;height:30px;font-size:21px;line-height:1;display:none">+</button><button id="owner-group-settings-btn" onclick="toggleOwnerRoomSettings()" title="Group Settings" aria-label="Group Settings" style="display:none;border:0;border-radius:9px;background:#493365;color:#fff;padding:7px 10px">⚙</button></div>
+    <div style="display:flex;align-items:center;gap:8px;min-width:0"><h2 id="current-room" onclick="openCurrentGroupActions()" style="cursor:pointer;margin:0">Voice Room</h2></div>
   
     <div style="display:flex;gap:8px">
      
@@ -1315,9 +1344,10 @@ background:#171326;padding:15px;border-radius:15px;">
     <div id="group-setting-content"></div>
   </div>
 </div>
-  <div id="room-menu" style="display:none;background:#30254c;padding:12px;border-radius:12px">
-    <button onclick="shareRoom()">Share Room</button>
-    <button onclick="leaveRoom()">Leave Room</button>
+  <div id="room-menu" class="room-action-menu" style="display:none" role="menu" aria-label="Room options">
+    <button type="button" role="menuitem" onclick="shareRoom();closeRoomMenu()"><span class="room-menu-icon">↗</span><span>Share</span></button>
+    <button type="button" role="menuitem" onclick="minimizeRoom();closeRoomMenu()"><span class="room-menu-icon">⤢</span><span>Mini</span></button>
+    <button type="button" role="menuitem" onclick="leaveRoom();closeRoomMenu()"><span class="room-menu-icon room-exit-icon">⏻</span><span>Exit</span></button>
   </div>
 
   <div id="voice-status">Room Status</div>
@@ -1580,6 +1610,7 @@ import {
   query,
   where,
   orderBy,
+  limit,
   serverTimestamp,
   onSnapshot,
   writeBatch
@@ -1621,8 +1652,12 @@ let currentRoomMeta = null;
 
 window.toggleRoomMenu = function() {
   const menu = document.getElementById("room-menu");
-  menu.style.display =
-    menu.style.display === "none" ? "block" : "none";
+  if (!menu) return;
+  menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+};
+window.closeRoomMenu = function() {
+  const menu = document.getElementById("room-menu");
+  if (menu) menu.style.display = "none";
 };
 
 window.shareRoom = async function() {
@@ -2081,7 +2116,7 @@ function startLakaRoomsFeed(){
   for(const roomDoc of roomDocs){
    const data=roomDoc.data()||{};
    // Only rooms created by the new LAKA Group System are visible.
-   if(data.groupSystemVersion !== 2 || data.isOpen !== true) continue;
+   if(!((data.groupSystemVersion === 2) || data.groupSystem === "LAKA_GROUP_V2") || data.isOpen !== true) continue;
    const card=document.createElement("div");card.className="room";card.style.cursor="pointer";
    card.setAttribute("role","button");card.tabIndex=0;
    const photoWrap=document.createElement("div");photoWrap.className="room-photo-wrap";
@@ -2101,9 +2136,7 @@ function startLakaRoomsFeed(){
    const title=document.createElement("strong");title.className="room-title";title.textContent=data.name||"Voice Room";title.style.cssText="flex:1;min-width:0;cursor:pointer";
    title.title="View Group Members";
    title.addEventListener("click",e=>{e.stopPropagation();window.join(data.name||"Voice Room",roomDoc.id).then(()=>setTimeout(()=>window.openCurrentGroupActions(),500));});
-   const join=document.createElement("button");join.type="button";join.textContent="+";join.title="Join Group";join.setAttribute("aria-label","Join Group");join.style.cssText="flex:0 0 30px;width:30px;height:30px;border:0;border-radius:50%;background:linear-gradient(135deg,#a855f7,#6d28d9);color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer";
-   join.addEventListener("click",e=>{e.stopPropagation();window.join(data.name||"Voice Room",roomDoc.id);});
-   titleRow.append(title,join);card.append(photoWrap,titleRow);
+   titleRow.append(title);card.append(photoWrap,titleRow);
    if(data.createdBy){
     try{const ownerSnap=await getDoc(doc(db,"users",data.createdBy));if(ownerSnap.exists()){
       const owner=ownerSnap.data()||{};ownerName.textContent=owner.name||"Room Owner";
@@ -2119,17 +2152,63 @@ function startLakaRoomsFeed(){
 }
 
 
-// The Group Name reveals the hidden Group Settings and Member List actions.
+// Group dashboard opens when the Group Name is tapped.
 window.openCurrentGroupActions = async function(){
- const roomId=window.currentRoomId,user=auth.currentUser;if(!roomId||!user)return;
- const snap=await getDoc(doc(db,"rooms",roomId));if(!snap.exists())return;
- const isOwner=snap.data().createdBy===user.uid;
- let menu=document.getElementById("laka-group-actions-menu");
- if(!menu){menu=document.createElement("div");menu.id="laka-group-actions-menu";menu.style.cssText="position:fixed;inset:0;z-index:33000;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px";menu.innerHTML='<div style="width:100%;max-width:320px;background:#211832;border:1px solid #7655a4;border-radius:16px;padding:16px;color:#fff"><strong style="display:block;margin-bottom:12px">Group Options</strong><button id="laka-open-members" style="width:100%;padding:12px;margin:4px 0;border:0;border-radius:10px;background:#493365;color:#fff">Group Members</button><button id="laka-open-settings" style="width:100%;padding:12px;margin:4px 0;border:0;border-radius:10px;background:#493365;color:#fff">Group Settings</button><button id="laka-close-group-options" style="width:100%;padding:10px;margin-top:8px;border:0;border-radius:10px;background:#302744;color:#fff">Close</button></div>';document.body.appendChild(menu);menu.addEventListener("click",e=>{if(e.target===menu)menu.style.display="none";});}
- menu.querySelector("#laka-open-settings").style.display=isOwner?"block":"none";
- menu.querySelector("#laka-open-members").onclick=()=>{menu.style.display="none";window.openGroupMembers(roomId,currentRoomName||"Group");};
- menu.querySelector("#laka-open-settings").onclick=()=>{menu.style.display="none";window.toggleOwnerRoomSettings();};
- menu.querySelector("#laka-close-group-options").onclick=()=>menu.style.display="none";menu.style.display="flex";
+ const roomId=window.currentRoomId,user=auth.currentUser;
+ if(!roomId||!user)return;
+ try{
+  const snap=await getDoc(doc(db,"rooms",roomId));
+  if(!snap.exists()){showStatus("Group not found.");return;}
+  const room=snap.data()||{},isOwner=room.createdBy===user.uid;
+  let modal=document.getElementById("laka-group-actions-menu");
+  if(!modal){
+   modal=document.createElement("div");modal.id="laka-group-actions-menu";
+   modal.style.cssText="position:fixed;inset:0;z-index:33000;background:#080516d9;display:none;align-items:flex-start;justify-content:center;padding:env(safe-area-inset-top,12px) 12px 12px;overflow-y:auto;box-sizing:border-box";
+   modal.innerHTML=`<section style="width:100%;max-width:650px;margin:0 auto;background:#f1f0f5;color:#171323;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px #0009">
+    <header style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#f7f6fa">
+     <button id="laka-group-back" aria-label="Back" style="border:0;background:transparent;font-size:30px;color:#171323">‹</button>
+     <strong>Group</strong><button id="laka-group-gear" aria-label="Group Settings" style="border:0;background:transparent;font-size:26px;color:#171323;display:none">⚙</button>
+    </header>
+    <div style="padding:12px 14px 18px">
+     <section style="background:linear-gradient(145deg,#075b58,#08736a);color:white;border-radius:24px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:14px"><div id="laka-gd-photo" style="width:88px;height:88px;flex:0 0 88px;border-radius:16px;background:#203b59;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:32px;overflow:hidden">👥</div><div style="min-width:0;flex:1"><strong id="laka-gd-name" style="font-size:23px;overflow-wrap:anywhere">Group</strong><div style="display:flex;align-items:center;gap:6px;margin-top:5px;color:#c5e6e3"><span>Room ID: <b id="laka-gd-id"></b></span><button id="laka-gd-copy" title="Copy Room ID" style="border:0;background:transparent;color:white;font-size:20px">▢</button></div></div></div>
+      <div style="height:1px;background:#ffffff30;margin:16px -18px 12px"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><b>Owner</b><div id="laka-gd-owner" style="display:flex;align-items:center;gap:8px;margin-top:8px"></div></div><div><b>Admin (<span id="laka-gd-admin-count">0</span>)</b><div id="laka-gd-admins" style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"></div></div></div>
+      <div style="height:1px;background:#ffffff30;margin:14px -18px 12px"></div>
+      <b>Room Description</b><div id="laka-gd-description" style="margin-top:7px;color:#d5e9e7;white-space:pre-wrap;overflow-wrap:anywhere"></div><button id="laka-gd-more" style="margin-top:8px;border:0;background:transparent;color:white;text-decoration:underline;padding:0">More</button>
+     </section>
+     <section style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:22px;padding:18px 20px;margin-bottom:14px;background:linear-gradient(110deg,#515c55,#38303c);color:#ffe7a1"><div><b>Family</b><div id="laka-gd-family-level" style="font-size:27px;font-weight:900">Level —</div></div><div id="laka-gd-family-badge" style="font-size:22px;font-weight:900;color:white">—</div></section>
+     <section style="background:#fff;border-radius:22px;padding:0 16px 16px;margin-bottom:14px"><div style="padding:16px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center"><b>Owner Rewards ⓘ</b><span>›</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding-top:16px;gap:4px"><div><strong id="laka-gd-coins" style="font-size:25px">—</strong><div>Coins</div></div><div style="border-left:1px solid #eee;border-right:1px solid #eee"><strong id="laka-gd-policy" style="font-size:25px">—</strong><div>Policy</div></div><div><strong id="laka-gd-rewards" style="font-size:25px">—</strong><div>Owner Rewards</div></div></div></section>
+     <section style="background:#fff;border-radius:22px;padding:16px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><b style="font-size:20px">Member ⓘ</b><strong id="laka-gd-member-count" style="font-size:20px;color:#777">0/600</strong></div><div style="display:flex;align-items:center;gap:9px;background:#f3f3f6;border-radius:24px;padding:10px 14px"><span style="font-size:22px;color:#888">⌕</span><input id="laka-gd-search" placeholder="Search by UID" style="border:0;outline:0;background:transparent;width:100%;font-size:16px;color:#171323"></div><div id="laka-gd-search-result" style="margin-top:10px"></div><button id="laka-gd-members" style="width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#eee9f6;color:#372052;font-weight:800">View Group Members</button>
+     </section>
+    </div></section>`;
+   document.body.appendChild(modal);
+   modal.addEventListener("click",e=>{if(e.target===modal)modal.style.display="none";});
+   modal.querySelector("#laka-group-back").onclick=()=>modal.style.display="none";
+   modal.querySelector("#laka-group-gear").onclick=()=>{modal.style.display="none";window.toggleOwnerRoomSettings();};
+   modal.querySelector("#laka-gd-copy").onclick=()=>{const id=modal.querySelector("#laka-gd-id").textContent;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(id).then(()=>showStatus("Room ID copied."),()=>showStatus("Could not copy Room ID."));else showStatus("Copy is not supported on this device.");};
+   modal.querySelector("#laka-gd-more").onclick=()=>{const d=modal.querySelector("#laka-gd-description"),b=modal.querySelector("#laka-gd-more");if(d.style.maxHeight==="48px"){d.style.maxHeight="none";b.textContent="Less";}else{d.style.maxHeight="48px";b.textContent="More";}};
+   modal.querySelector("#laka-gd-members").onclick=()=>window.openGroupMembers(window.currentRoomId,currentRoomName||"Group");
+   let searchTimer=null;
+   modal.querySelector("#laka-gd-search").addEventListener("input",e=>{clearTimeout(searchTimer);const value=e.target.value.trim();searchTimer=setTimeout(async()=>{
+    const out=modal.querySelector("#laka-gd-search-result");out.textContent="";if(!value)return;
+    try{const q=await getDocs(query(collection(db,"users"),where("publicUid","==",value),limit(1)));if(q.empty){out.textContent="No member found.";return;}const found=q.docs[0],u=found.data()||{};const row=document.createElement("button");row.type="button";row.style.cssText="width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:12px;background:#f4effa;text-align:left;color:#171323";const pic=document.createElement("span");pic.style.cssText="width:38px;height:38px;border-radius:50%;background:#ddd;overflow:hidden;display:flex;align-items:center;justify-content:center";const url=u.photoURL||u.profilePicture||u.photoUrl||"";if(url){const im=document.createElement("img");im.src=url;im.style.cssText="width:100%;height:100%;object-fit:cover";im.onerror=()=>{im.remove();pic.textContent="👤";};pic.append(im);}else pic.textContent="👤";const label=document.createElement("span");label.textContent=(u.name||"LAKA Member")+" · "+(u.publicUid||"");row.append(pic,label);row.onclick=()=>window.openGroupMemberProfile(found.id);out.append(row);}catch(err){out.textContent="Search failed: "+err.message;}
+   },350);});
+  }
+  const put=(id,value)=>{const el=modal.querySelector("#"+id);if(el)el.textContent=value;};
+  put("laka-gd-name",room.name||"Group");put("laka-gd-id",roomId);
+  const photo=modal.querySelector("#laka-gd-photo");photo.textContent="";const photoUrl=room.photoURL||room.photoUrl||room.groupPhotoURL||"";if(photoUrl){const im=document.createElement("img");im.src=photoUrl;im.alt="Group picture";im.style.cssText="width:100%;height:100%;object-fit:cover";im.onerror=()=>{im.remove();photo.textContent="👥";};photo.append(im);}else photo.textContent="👥";
+  const ownerBox=modal.querySelector("#laka-gd-owner");ownerBox.textContent="Loading...";
+  const makePerson=async(uid,role)=>{const us=await getDoc(doc(db,"users",uid));const u=us.exists()?us.data()||{}:{};const wrap=document.createElement("div");wrap.style.cssText="display:flex;align-items:center;gap:7px;min-width:0;cursor:pointer";const av=document.createElement("span");av.style.cssText="width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;overflow:hidden";const url=u.photoURL||u.profilePicture||u.photoUrl||"";if(url){const im=document.createElement("img");im.src=url;im.style.cssText="width:100%;height:100%;object-fit:cover";im.onerror=()=>{im.remove();av.textContent="👤";};av.append(im);}else av.textContent="👤";const name=document.createElement("span");name.textContent=u.name||role;name.style.cssText="font-size:13px;max-width:90px;overflow:hidden;text-overflow:ellipsis";wrap.append(av,name);wrap.onclick=()=>window.openGroupMemberProfile(uid);return wrap;};
+  ownerBox.textContent="";if(room.createdBy)ownerBox.append(await makePerson(room.createdBy,"Owner"));
+  const adminsBox=modal.querySelector("#laka-gd-admins");adminsBox.textContent="";const adminIds=Array.isArray(room.adminUids)?room.adminUids:[];put("laka-gd-admin-count",String(adminIds.length));for(const uid of adminIds.slice(0,5))adminsBox.append(await makePerson(uid,"Admin"));if(!adminIds.length)adminsBox.textContent="No admins";
+  const desc=room.description||room.roomDescription||"No description.";put("laka-gd-description",desc);modal.querySelector("#laka-gd-description").style.maxHeight="48px";modal.querySelector("#laka-gd-more").style.display=desc.length>90?"inline-block":"none";
+  const familyLevel=room.familyLevel??room.family?.level??room.levelFamily??"—";put("laka-gd-family-level",familyLevel==="—"?"Level —":"Lv."+familyLevel);put("laka-gd-family-badge",room.familyBadge||room.family?.badge||room.familyName||"Not set");
+  const reward=room.ownerRewards||room.rewards||{};put("laka-gd-coins",String(reward.coins??room.ownerCoins??"—"));put("laka-gd-policy",(reward.policyPercent??room.policyPercent)!==undefined?(reward.policyPercent??room.policyPercent)+"%":"—");put("laka-gd-rewards",String(reward.ownerReward??room.ownerReward??"—"));
+  const seats=await getDocs(collection(db,"rooms",roomId,"seats"));const memberIds=new Set(Array.isArray(room.memberUids)?room.memberUids:[]);if(Array.isArray(room.members))room.members.forEach(x=>{const uid=typeof x==="string"?x:x?.uid;if(uid)memberIds.add(uid);});if(room.createdBy)memberIds.add(room.createdBy);adminIds.forEach(x=>memberIds.add(x));seats.forEach(d=>{const uid=d.data()?.occupiedBy;if(uid)memberIds.add(uid);});put("laka-gd-member-count",memberIds.size+"/600");
+  modal.querySelector("#laka-group-gear").style.display=isOwner?"block":"none";
+  modal.style.display="flex";
+ }catch(error){console.error("Group dashboard error",error);showStatus("Could not open Group details: "+error.message);}
 };
 window.inviteToCurrentGroup=function(){if(!window.currentRoomId)return;window.shareRoom();};
 
@@ -2330,52 +2409,150 @@ window.logout = async function () {
   }
 };
 
-// Group-only member profile card: public UID and role are visible only inside a joined room.
+// Group-only member profile card. It is available only while the viewer is inside this group.
 window.openGroupMemberProfile = async function(authUid) {
-  const user = auth.currentUser;
+  const viewer = auth.currentUser;
   const roomId = window.currentRoomId;
-  if (!user || !roomId || !authUid || !currentRoomMeta) return;
+  if (!viewer || !roomId || !authUid || !currentRoomMeta) return;
   try {
-    const profileSnap = await getDoc(doc(db, "users", authUid));
-    if (!profileSnap.exists()) { showStatus("Member profile পাওয়া যায়নি।"); return; }
-    const profile = profileSnap.data() || {};
-    const roomSnap = await getDoc(doc(db, "rooms", roomId));
+    const [profileSnap, roomSnap] = await Promise.all([
+      getDoc(doc(db, "users", authUid)),
+      getDoc(doc(db, "rooms", roomId))
+    ]);
+    if (!profileSnap.exists()) { showStatus("Member profile not found."); return; }
     if (!roomSnap.exists() || window.currentRoomId !== roomId) return;
+
+    const profile = profileSnap.data() || {};
     const room = roomSnap.data() || {};
     const role = room.createdBy === authUid ? "owner" : (room.adminUids || []).includes(authUid) ? "admin" : "member";
     const roleInfo = role === "owner"
-      ? { label: "Owner ID", logo: "👑", color: "#f4c542" }
+      ? { label: "Owner ID", logo: "👑", color: "#9b6810" }
       : role === "admin"
-        ? { label: "Admin ID", logo: "🛡️", color: "#58b9ff" }
-        : { label: "Member ID", logo: "👤", color: "#b9a4df" };
+        ? { label: "Admin ID", logo: "🛡️", color: "#1768a8" }
+        : { label: "Member ID", logo: "👤", color: "#73549b" };
+
+    const valueFrom = (keys, fallback = "Not set") => {
+      for (const key of keys) {
+        const value = profile[key];
+        if (value !== undefined && value !== null && value !== "") return value;
+      }
+      return fallback;
+    };
+    const formatNumber = value => {
+      const n = Number(value);
+      return Number.isFinite(n) ? n.toLocaleString() : "0";
+    };
+    let age = "";
+    const birthday = profile.birthday || profile.birthDate || "";
+    if (birthday) {
+      const date = new Date(birthday);
+      if (!Number.isNaN(date.getTime())) {
+        const now = new Date();
+        let years = now.getFullYear() - date.getFullYear();
+        if (now.getMonth() < date.getMonth() || (now.getMonth() === date.getMonth() && now.getDate() < date.getDate())) years--;
+        if (years >= 0 && years < 130) age = String(years);
+      }
+    }
 
     let modal = document.getElementById("group-member-profile-modal");
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "group-member-profile-modal";
-      modal.style.cssText = "position:fixed;inset:0;z-index:30000;background:#000b;display:flex;align-items:center;justify-content:center;padding:22px";
-      modal.innerHTML = '<div style="width:100%;max-width:330px;background:linear-gradient(160deg,#261943,#111027);border:1px solid #7655a4;border-radius:22px;padding:22px;color:#fff;text-align:center;box-shadow:0 18px 55px #000b"><button id="group-profile-close" aria-label="Close" style="float:right;border:0;background:#ffffff18;color:#fff;border-radius:10px;width:34px;height:34px;font-size:20px">×</button><div id="group-profile-photo" style="width:82px;height:82px;margin:18px auto 10px;border-radius:50%;background:#44345f;border:2px solid #a987dc;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden">👤</div><div id="group-profile-name" style="font-size:20px;font-weight:800;overflow-wrap:anywhere"></div><div id="group-profile-role" style="margin:10px auto 6px;font-size:13px;font-weight:800"></div><div id="group-profile-uid-label" style="font-size:12px;color:#cbb8e8"></div><div id="group-profile-uid" style="font-size:19px;font-weight:800;letter-spacing:1px;margin-top:4px;overflow-wrap:anywhere"></div><div id="group-profile-role-logo" style="font-size:30px;margin-top:5px"></div></div>';
+      modal.style.cssText = "position:fixed;inset:0;z-index:30000;background:#080516d9;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box";
+      modal.innerHTML = `
+        <section id="group-profile-card" style="position:relative;width:100%;max-width:390px;max-height:92dvh;overflow-y:auto;box-sizing:border-box;border-radius:25px;background:linear-gradient(160deg,#f9f7ff,#e9e5f4);color:#171323;padding:18px 16px 15px;text-align:center;box-shadow:0 18px 55px #0009">
+          <button id="group-profile-close" aria-label="Close" style="position:sticky;top:0;float:right;z-index:2;border:0;background:#24183b;color:#fff;border-radius:50%;width:32px;height:32px;font-size:20px">×</button>
+          <div id="group-profile-photo" style="width:94px;height:94px;margin:12px auto 8px;border-radius:50%;background:linear-gradient(145deg,#48316d,#171027);border:4px solid #d6b45a;display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden;box-shadow:0 4px 14px #55407755">👤</div>
+          <div id="group-profile-name" style="font-size:25px;font-weight:900;overflow-wrap:anywhere"></div>
+          <div id="group-profile-role" style="display:inline-block;margin:7px auto 4px;padding:4px 12px;border-radius:20px;background:#eee7fb;font-size:11px;font-weight:900;letter-spacing:.5px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:7px;margin:14px 0 10px">
+            <div class="gp-stat"><strong id="group-profile-gender">—</strong><small>Gender / Age</small></div>
+            <div class="gp-stat gp-id"><strong id="group-profile-uid">—</strong><small id="group-profile-uid-label">Public ID</small><span id="group-profile-role-logo"></span></div>
+            <div class="gp-stat"><strong id="group-profile-fans">0</strong><small>Fans</small></div>
+          </div>
+          <div id="group-profile-title" style="display:inline-block;margin:7px auto 12px;padding:6px 17px;border-radius:18px;background:linear-gradient(90deg,#6d3b9c,#34204e);color:#fff;font-weight:800">Member</div>
+          <div id="group-profile-medals" style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:2px 0 15px"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px">
+            <div class="gp-level gp-svip"><strong id="group-profile-svip">SVIP 0</strong></div>
+            <div class="gp-level gp-level-user"><strong id="group-profile-level">Level 0</strong></div>
+            <div class="gp-level gp-cp"><strong id="group-profile-cp">CP Level 0</strong></div>
+          </div>
+          <div class="gp-row"><strong>Privilege</strong><span id="group-profile-privilege">0　›</span></div>
+          <div class="gp-row"><strong>SafeMatch™</strong><span id="group-profile-safematch">Not set</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 12px">
+            <button id="group-profile-message" type="button" style="border:0;border-radius:25px;padding:13px 7px;background:#e5e2eb;color:#171323;font-weight:800;font-size:15px">● Messages</button>
+            <button id="group-profile-gifts" type="button" style="border:0;border-radius:25px;padding:13px 7px;background:linear-gradient(100deg,#963cff,#6d28d9);color:#fff;font-weight:800;font-size:15px">🎁 Gifts</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #d8d2e3;padding-top:12px">
+            <button id="group-profile-mic" type="button" style="border:0;background:transparent;color:#24183b;font-size:22px;padding:5px">🎙️<small style="display:block;font-size:10px">Mic</small></button>
+            <button id="group-profile-voice" type="button" style="border:0;background:transparent;color:#24183b;font-size:22px;padding:5px">🔊<small style="display:block;font-size:10px">Voice</small></button>
+          </div>
+        </section>`;
+      document.head.insertAdjacentHTML("beforeend", `<style>
+        .gp-stat{min-width:0;padding:9px 4px;border-radius:22px;background:#dceefa;color:#19253b;display:flex;flex-direction:column;justify-content:center;gap:3px}
+        .gp-stat strong{font-size:14px;overflow-wrap:anywhere}.gp-stat small{font-size:10px;color:#566078}
+        .gp-id{background:#fff0d0}.gp-id span{font-size:17px;line-height:17px}
+        .gp-level{min-height:57px;border-radius:16px;display:flex;align-items:center;justify-content:center;padding:5px;color:#fff;font-size:13px;font-weight:900;overflow-wrap:anywhere}
+        .gp-svip{background:linear-gradient(135deg,#078e61,#00bd78)}.gp-level-user{background:linear-gradient(135deg,#bd50c4,#e13bb4)}.gp-cp{background:linear-gradient(135deg,#e83e9a,#f66cae)}
+        .gp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:15px 12px;background:#fff;border-bottom:1px solid #e8e4ef;font-size:15px}.gp-row:first-of-type{border-radius:18px 18px 0 0}.gp-row:last-of-type{border-radius:0 0 18px 18px}
+        .gp-medal{width:100%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eee7f6;font-size:20px}
+      </style>`);
       document.body.appendChild(modal);
       modal.addEventListener("click", e => { if (e.target === modal) modal.style.display = "none"; });
       modal.querySelector("#group-profile-close").onclick = () => { modal.style.display = "none"; };
     }
+
     const photoBox = modal.querySelector("#group-profile-photo");
     const photoURL = profile.photoURL || profile.profilePicture || profile.photoUrl || "";
     photoBox.textContent = "";
     if (photoURL) {
-      const img = document.createElement("img"); img.src = photoURL; img.alt = "Member profile";
-      img.style.cssText = "width:100%;height:100%;object-fit:cover"; photoBox.appendChild(img);
-    } else { photoBox.textContent = "👤"; }
+      const image = document.createElement("img"); image.src = photoURL; image.alt = "Member profile picture";
+      image.style.cssText = "width:100%;height:100%;object-fit:cover";
+      image.onerror = () => { image.remove(); photoBox.textContent = "👤"; };
+      photoBox.appendChild(image);
+    } else photoBox.textContent = "👤";
+
     modal.querySelector("#group-profile-name").textContent = profile.name || "LAKA Member";
     const roleEl = modal.querySelector("#group-profile-role");
     roleEl.textContent = role.toUpperCase(); roleEl.style.color = roleInfo.color;
+    const gender = valueFrom(["gender"], "Not set");
+    modal.querySelector("#group-profile-gender").textContent = gender + (age ? " · " + age : "");
     modal.querySelector("#group-profile-uid-label").textContent = roleInfo.label;
-    modal.querySelector("#group-profile-uid").textContent = profile.publicUid || "UID unavailable";
+    modal.querySelector("#group-profile-uid").textContent = profile.publicUid || "Unavailable";
     modal.querySelector("#group-profile-role-logo").textContent = roleInfo.logo;
+    modal.querySelector("#group-profile-fans").textContent = formatNumber(valueFrom(["fansCount", "fans", "fanCount"], 0));
+    modal.querySelector("#group-profile-title").textContent = valueFrom(["profileTitle", "title", "nicknameTitle"], "Member");
+    modal.querySelector("#group-profile-svip").textContent = "SVIP " + formatNumber(valueFrom(["svipLevel", "vipLevel"], 0));
+    modal.querySelector("#group-profile-level").textContent = "Level " + formatNumber(valueFrom(["level", "userLevel"], 0));
+    modal.querySelector("#group-profile-cp").textContent = "CP Level " + formatNumber(valueFrom(["cpLevel", "coupleLevel"], 0));
+    modal.querySelector("#group-profile-privilege").textContent = formatNumber(valueFrom(["privilegePoints", "privilege"], 0)) + "　›";
+    modal.querySelector("#group-profile-safematch").textContent = valueFrom(["safeMatch", "safeMatchStatus"], "Not set");
+
+    const medals = modal.querySelector("#group-profile-medals");
+    medals.textContent = "";
+    const badgeList = Array.isArray(profile.badges) ? profile.badges : Array.isArray(profile.medals) ? profile.medals : [];
+    for (let i = 0; i < 8; i++) {
+      const item = document.createElement("div"); item.className = "gp-medal";
+      const badge = badgeList[i];
+      item.textContent = typeof badge === "string" ? badge : badge && (badge.icon || badge.emoji) ? (badge.icon || badge.emoji) : "☆";
+      item.title = typeof badge === "object" && badge ? (badge.name || "Badge") : (typeof badge === "string" ? badge : "No badge recorded");
+      medals.appendChild(item);
+    }
+
+    modal.querySelector("#group-profile-message").onclick = () => {
+      modal.style.display = "none";
+      if (window.currentRoomId === roomId && typeof window.toggleRoomChat === "function") window.toggleRoomChat(true);
+    };
+    modal.querySelector("#group-profile-gifts").onclick = () => showStatus("Gift sending will be connected in a later step.");
+    modal.querySelector("#group-profile-mic").onclick = () => {
+      modal.style.display = "none";
+      if (window.currentRoomId === roomId && typeof window.toggleMic === "function") window.toggleMic();
+    };
+    modal.querySelector("#group-profile-voice").onclick = () => showStatus("Voice calling is not available yet.");
     modal.style.display = "flex";
   } catch (error) {
     console.error("Group member profile error:", error);
-    showStatus("Profile খুলতে সমস্যা: " + error.message);
+    showStatus("Unable to open member profile: " + error.message);
   }
 };
 
@@ -2525,68 +2702,74 @@ async function startSeatListener(roomId) {
 async function handleSeatTap(number) {
   const user = auth.currentUser;
   const roomId = window.currentRoomId;
-
   if (!user || !roomId) return;
-
   const seat = seatData[number];
   if (!seat) return;
 
-  const isOwnerOrAdmin =
-    currentRoomRole === "owner" ||
-    currentRoomRole === "admin";
-
-  // নিজের সিট হলে উঠে যাওয়ার সুযোগ
-  if (seat.occupiedBy === user.uid) {
-    if (confirm("এই সিট থেকে উঠে যাবেন?")) {
-      await updateSeat(number, "release");
-    }
-    return;
-  }
-
-  // অন্য সদস্যের দখলে থাকা সিট
-  if (seat.occupiedBy) {
-    showStatus("এই সিটে অন্য সদস্য বসে আছেন।");
-    return;
-  }
-
-  // Owner/Admin-এর জন্য approved icon-only Seat Control popup
-  if (isOwnerOrAdmin && number !== 1) {
-    showSeatControl(number);
-    return;
-  }
-
-  // Locked সিটে সাধারণ সদস্য বসতে পারবে না
-  if (seat.locked) {
-    showStatus("এই সিটটি Locked আছে।");
-    return;
-  }
-
-  // Host Seat শুধু Owner/Admin-এর জন্য
-  if (number === 1 && !isOwnerOrAdmin) {
-    showStatus("শুধু Owner বা Room Admin Host Seat নিতে পারবেন।");
-    return;
-  }
-
-  // অন্য সিটে বসা
-  await updateSeat(number, "claim");
+  // Every seat tap opens the role-specific control menu.
+  // Owner/Admin: Go on mic + Lock mic + Cancel.
+  // Member: Go on mic + Cancel.
+  window.showSeatControl(number);
 }
 
+window.showSeatControl = function(number) {
+  const user = auth.currentUser;
+  if (!user) return;
+  const isOwnerOrAdmin = currentRoomRole === "owner" || currentRoomRole === "admin";
+  let modal = document.getElementById("seat-control-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "seat-control-modal";
+    modal.innerHTML = `
+      <div class="seat-control-card" role="dialog" aria-label="Seat controls">
+        <button type="button" id="seat-control-mic" class="seat-control-action seat-control-green">
+          <span class="seat-control-icon">🎙</span><span class="seat-control-divider"></span><span class="seat-control-label">Go on mic</span>
+        </button>
+        <button type="button" id="seat-control-lock" class="seat-control-action seat-control-orange">
+          <span class="seat-control-icon">🔒</span><span class="seat-control-divider"></span><span class="seat-control-label">Lock mic</span>
+        </button>
+        <button type="button" id="seat-control-cancel" class="seat-control-action seat-control-pink">
+          <span class="seat-control-icon">✕</span><span class="seat-control-divider"></span><span class="seat-control-label">Cancel</span>
+        </button>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) modal.style.display = "none";
+    });
+  }
 
-window.showSeatControl=function(number){
- let modal=document.getElementById('seat-control-modal');
- if(!modal){
-  modal=document.createElement('div');modal.id='seat-control-modal';
-  modal.style.cssText='position:fixed;inset:0;z-index:25000;background:#0009;display:flex;align-items:center;justify-content:center';
-  modal.innerHTML='<div style="display:flex;flex-direction:column;gap:12px;padding:16px;background:#201936;border:1px solid #654b88;border-radius:20px;box-shadow:0 12px 40px #0009"><button id="seat-control-mic" aria-label="Go on Mic" style="width:58px;height:58px;border:0;border-radius:15px;background:#16a765;color:white;font-size:27px">🎙</button><button id="seat-control-lock" aria-label="Lock or Unlock seat" style="width:58px;height:58px;border:0;border-radius:15px;background:#e69a20;color:white;font-size:27px">🔒</button><button id="seat-control-cancel" aria-label="Cancel" style="width:58px;height:58px;border:0;border-radius:15px;background:#d83d54;color:white;font-size:27px">✕</button></div>';
-  document.body.appendChild(modal);
- }
- const seat=seatData[number];
- const lockButton=modal.querySelector('#seat-control-lock');
- lockButton.textContent=seat&&seat.locked?'🔓':'🔒';
- modal.style.display='flex';
- modal.querySelector('#seat-control-cancel').onclick=()=>{modal.style.display='none';};
- lockButton.onclick=async()=>{try{await updateSeat(number,seat&&seat.locked?'unlock':'lock');modal.style.display='none';}catch(e){showStatus('Seat control: '+e.message);}};
- modal.querySelector('#seat-control-mic').onclick=async()=>{try{await updateSeat(number,'claim');modal.style.display='none';await window.toggleMic();}catch(e){showStatus('Seat control: '+e.message);}};
+  const lockButton = modal.querySelector("#seat-control-lock");
+  const seat = seatData[number] || {};
+  lockButton.style.display = isOwnerOrAdmin ? "flex" : "none";
+  lockButton.querySelector(".seat-control-icon").textContent = seat.locked ? "🔓" : "🔒";
+  lockButton.querySelector(".seat-control-label").textContent = seat.locked ? "Unlock mic" : "Lock mic";
+  modal.style.display = "flex";
+
+  modal.querySelector("#seat-control-cancel").onclick = () => { modal.style.display = "none"; };
+  lockButton.onclick = async () => {
+    try {
+      if (number === 1) throw new Error("Host seat cannot be locked.");
+      await updateSeat(number, seat.locked ? "unlock" : "lock");
+      modal.style.display = "none";
+    } catch (error) {
+      showStatus("Seat control: " + error.message);
+    }
+  };
+  modal.querySelector("#seat-control-mic").onclick = async () => {
+    try {
+      const latestSeat = seatData[number] || {};
+      if (latestSeat.occupiedBy === user.uid) {
+        await window.toggleMic();
+      } else {
+        await updateSeat(number, "claim");
+        mySeatNumber = number;
+        await window.toggleMic();
+      }
+      modal.style.display = "none";
+    } catch (error) {
+      showStatus("Seat control: " + error.message);
+    }
+  };
 };
 
 async function updateSeat(number, action) {
@@ -2651,179 +2834,118 @@ window.toggleMicOff = async function () {
 
  
 window.join = async function (roomName, roomId) {
+  let joiningRoom = null;
   try {
-    if (!auth.currentUser) {
-      showStatus("আগে লগইন করুন।");
-      return;
-    }
+    const user = auth.currentUser;
+    if (!user) throw new Error("Please log in before joining a group.");
+    if (!roomId) throw new Error("Group ID is missing. Please open the group from the group list.");
 
-    if (!roomName) {
-      roomName = prompt("রুমের নাম লিখুন:");
-      if (!roomName) return;
-    }
+    // Validate the Firestore group before disturbing any active room connection.
+    const roomRef = doc(db, "rooms", roomId);
+    const roomSnap = await getDoc(roomRef);
+    if (!roomSnap.exists()) throw new Error("This group no longer exists.");
+    const roomData = roomSnap.data() || {};
+    const isNewLakaGroup = roomData.groupSystemVersion === 2 || roomData.groupSystem === "LAKA_GROUP_V2";
+    if (roomData.isOpen !== true) throw new Error("This group is closed and cannot be joined.");
+    if (!isNewLakaGroup) throw new Error("This is an older group and is not available in the new LAKA group system.");
+    if ((roomData.blockedUids || []).includes(user.uid)) throw new Error("The group owner has blocked your account.");
 
-    // আগের রুম থাকলে বন্ধ করা
+    let roomPin = "";
+    if (roomData.isPrivate === true) {
+      roomPin = prompt("Private Group PIN:") || "";
+      if (!roomPin) throw new Error("A PIN is required to join this private group.");
+    }
+    roomName = roomName || roomData.name || "Voice Room";
+
+    // Close any previous connection only after the requested group passes validation.
     if (liveRoom) {
       await liveRoom.disconnect();
       liveRoom = null;
     }
-
-    // আগের Seat Listener বন্ধ করা
     if (seatUnsubscribe) {
       seatUnsubscribe();
       seatUnsubscribe = null;
     }
+    if (roomMessagesUnsubscribe) {
+      roomMessagesUnsubscribe();
+      roomMessagesUnsubscribe = null;
+    }
 
-    // নতুন রুমের Seat Data প্রস্তুত
     seatData = {};
     mySeatNumber = null;
     currentRoomRole = "member";
-    currentRoomMeta = null;
-
+    currentRoomMeta = roomData;
     currentRoomName = roomName;
-    window.currentRoomId = roomId || null;
+    window.currentRoomId = roomId;
 
     const roomTitle = document.getElementById("current-room");
     if (roomTitle) roomTitle.textContent = roomName;
-    const joinHeaderBtn=document.getElementById("current-group-join-btn");if(joinHeaderBtn)joinHeaderBtn.style.display="inline-flex";
-    const chatPanel=document.getElementById("room-chat-panel");if(chatPanel)chatPanel.style.display="none";
-    const emojiPanel=document.getElementById("emoji-panel");if(emojiPanel)emojiPanel.style.display="none";
-    const settingsGear=document.getElementById("owner-group-settings-btn");
-    if(settingsGear) settingsGear.style.display="none";
+    const chatPanel = document.getElementById("room-chat-panel");
+    if (chatPanel) chatPanel.style.display = "none";
+    const emojiPanel = document.getElementById("emoji-panel");
+    if (emojiPanel) emojiPanel.style.display = "none";
+    closeRoomMenu();
+    showStatus("Connecting to group...");
 
-    showStatus("রুমে যোগ হচ্ছে...");
-
-
-
-   let roomPin = "";
-
-if (roomId) {
-  const roomRef = doc(db, "rooms", roomId);
-  const roomSnap = await getDoc(roomRef);
-
-  if (!roomSnap.exists() || roomSnap.data().isOpen !== true || roomSnap.data().groupSystemVersion !== 2) {
-    throw new Error("এই Group নতুন LAKA Group System-এর নয়, অথবা বন্ধ আছে।");
-  }
-
-  if ((roomSnap.data().blockedUids || []).includes(auth.currentUser.uid)) {
-    throw new Error("এই Group-এর Owner আপনাকে Block করেছেন।");
-  }
-
-  if (roomSnap.data().isPrivate === true) {
-    roomPin = prompt("🔒 Private Room PIN লিখুন:");
-
-    if (!roomPin) {
-      throw new Error("PIN ছাড়া Private Room-এ প্রবেশ করা যাবে না।");
-    }
-  }
-}
-
-    const idToken = await auth.currentUser.getIdToken();
-
-
-
-   const response = await fetch(TOKEN_SERVER + "/token", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "Authorization": "Bearer " + idToken
-  },
-  body: JSON.stringify({
-    roomName,
-    roomId: roomId || "",
-    pin: roomPin
-  })
-});
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Token পাওয়া যায়নি।");
-    }
-
-    liveRoom = new Room();
-
-    liveRoom.on(RoomEvent.TrackSubscribed, (track) => {
-      if (track.kind === "audio") {
-        attachAudio(track);
-      }
+    const idToken = await user.getIdToken();
+    const response = await fetch(TOKEN_SERVER + "/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
+      body: JSON.stringify({ roomName, roomId, pin: roomPin })
     });
+    let data = {};
+    try { data = await response.json(); } catch (_) { throw new Error("The voice server returned an invalid response."); }
+    if (!response.ok) throw new Error(data.error || "Could not get a voice-room token.");
+    const serverUrl = data.serverUrl || data.url || data.livekitUrl;
+    if (!serverUrl || !data.token) throw new Error("Voice server response is missing the LiveKit URL or token.");
 
-    liveRoom.on(RoomEvent.TrackUnsubscribed, (track) => {
-      if (track.kind === "audio") {
-        removeAudio(track);
-      }
+    joiningRoom = new Room();
+    liveRoom = joiningRoom;
+    joiningRoom.on(RoomEvent.TrackSubscribed, (track) => {
+      if (track.kind === "audio") attachAudio(track);
     });
-
-    liveRoom.on(RoomEvent.Disconnected, () => {
-      if (seatUnsubscribe) {
-        seatUnsubscribe();
-        seatUnsubscribe = null;
-      }
-
+    joiningRoom.on(RoomEvent.TrackUnsubscribed, (track) => {
+      if (track.kind === "audio") removeAudio(track);
+    });
+    joiningRoom.on(RoomEvent.Disconnected, () => {
+      if (liveRoom !== joiningRoom) return;
+      if (seatUnsubscribe) { seatUnsubscribe(); seatUnsubscribe = null; }
+      if (roomMessagesUnsubscribe) { roomMessagesUnsubscribe(); roomMessagesUnsubscribe = null; }
       liveRoom = null;
       micEnabled = false;
       mySeatNumber = null;
       seatData = {};
       window.currentRoomId = null;
-
-      showStatus("রুম থেকে বিচ্ছিন্ন হয়েছেন।");
       showHomeScreen();
-
       const backButton = document.getElementById("back-to-room");
-      if (backButton) {
-        backButton.style.display = "none";
-      }
+      if (backButton) backButton.style.display = "none";
+      showStatus("Disconnected from the group.");
     });
 
-    await liveRoom.connect(data.serverUrl, data.token);
-
-    // শুরুতে মাইক বন্ধ থাকবে
-    await liveRoom.localParticipant.setMicrophoneEnabled(false);
+    await joiningRoom.connect(serverUrl, data.token);
+    await joiningRoom.localParticipant.setMicrophoneEnabled(false);
     micEnabled = false;
-
     showRoomScreen();
-
-    if (micButton) {
-      micButton.style.opacity = "0.55";
-    }
-
-    // Firestore রুম হলে ১২টি সিটের Listener চালু
-    if (roomId) {
-      await startSeatListener(roomId);
-    } else {
-      showStatus("এই রুমে Firestore Seat System নেই।");
-    }
-
-    if (voiceStatus) {
-      voiceStatus.textContent = "রুমে যুক্ত হয়েছেন।";
-    }
-
-    showStatus("ভয়েস রুম চালু হয়েছে।");
-
+    if (micButton) micButton.style.opacity = "0.55";
+    await startSeatListener(roomId);
+    if (voiceStatus) voiceStatus.textContent = "Connected to group.";
+    showStatus("Successfully joined the group.");
   } catch (error) {
-    if (seatUnsubscribe) {
-      seatUnsubscribe();
-      seatUnsubscribe = null;
+    if (seatUnsubscribe) { seatUnsubscribe(); seatUnsubscribe = null; }
+    if (roomMessagesUnsubscribe) { roomMessagesUnsubscribe(); roomMessagesUnsubscribe = null; }
+    if (joiningRoom) {
+      try { await joiningRoom.disconnect(); } catch (_) {}
     }
-
-    if (liveRoom) {
-      await liveRoom.disconnect();
-      liveRoom = null;
-    }
-
+    if (liveRoom === joiningRoom) liveRoom = null;
     window.currentRoomId = null;
     micEnabled = false;
     mySeatNumber = null;
     seatData = {};
-
-    showStatus("রুমে যোগ দিতে সমস্যা: " + error.message);
+    showHomeScreen();
+    showStatus("Could not join group: " + (error?.message || error));
+    console.error("Group join failed:", error);
   }
-};
-
-   
- 
-async function openSharedRoomIfNeeded(user) {
+};async function openSharedRoomIfNeeded(user) {
   const roomId = new URLSearchParams(window.location.search).get("room");
 
   if (!roomId || !user || window.sharedRoomOpened) return;
@@ -2832,7 +2954,7 @@ async function openSharedRoomIfNeeded(user) {
     const roomRef = doc(db, "rooms", roomId);
     const roomSnap = await getDoc(roomRef);
 
-    if (!roomSnap.exists() || roomSnap.data().isOpen !== true) {
+    if (!roomSnap.exists() || roomSnap.data().isOpen !== true || !(roomSnap.data().groupSystemVersion === 2 || roomSnap.data().groupSystem === "LAKA_GROUP_V2")) {
       showStatus("রুমটি পাওয়া যায়নি বা বন্ধ আছে।");
       return;
     }
@@ -2855,10 +2977,18 @@ window.openRoomMoreMenu = function(){
 
 let roomMessagesUnsubscribe = null;
 window.toggleEmojiPanel = function(forceOpen) {
-  const panel=document.getElementById("emoji-panel");if(!panel)return;
-  const open=typeof forceOpen==="boolean"?forceOpen:panel.style.display==="none";
-  panel.style.display=open?"block":"none";
-  if(open){const chat=document.getElementById("room-chat-panel");if(chat)chat.style.display="none";}
+  const panel = document.getElementById("emoji-panel");
+  if (!panel) return;
+  if (!window.currentRoomId || !auth.currentUser || !liveRoom) {
+    showStatus("Join a group before using emojis.");
+    return;
+  }
+  const open = typeof forceOpen === "boolean" ? forceOpen : panel.style.display === "none";
+  panel.style.display = open ? "block" : "none";
+  if (open) {
+    const chat = document.getElementById("room-chat-panel");
+    if (chat) chat.style.display = "none";
+  }
 };
 window.selectRoomEmoji = async function(emoji) {
   const input=document.getElementById("room-chat-input");
@@ -2866,13 +2996,23 @@ window.selectRoomEmoji = async function(emoji) {
   if(input){input.value=(input.value||"")+emoji;input.focus();}
   window.toggleEmojiPanel(false);
   if(chat)chat.style.display="block";
+  startRoomMessages();
   await window.sendRoomMessage();
 };
 window.toggleRoomChat = function(forceOpen) {
-  const panel=document.getElementById("room-chat-panel");if(!panel)return;
-  const open=typeof forceOpen==="boolean"?forceOpen:panel.style.display==="none";
-  panel.style.display=open?"block":"none";
-  if(open){window.toggleEmojiPanel(false);startRoomMessages();setTimeout(()=>document.getElementById("room-chat-input")?.focus(),80);}
+  const panel = document.getElementById("room-chat-panel");
+  if (!panel) return;
+  if (!window.currentRoomId || !auth.currentUser || !liveRoom) {
+    showStatus("Join a group before opening group messages.");
+    return;
+  }
+  const open = typeof forceOpen === "boolean" ? forceOpen : panel.style.display === "none";
+  panel.style.display = open ? "block" : "none";
+  if (open) {
+    window.toggleEmojiPanel(false);
+    startRoomMessages();
+    setTimeout(() => document.getElementById("room-chat-input")?.focus(), 80);
+  }
 };
 function startRoomMessages(){
   const roomId=window.currentRoomId,user=auth.currentUser,list=document.getElementById("room-chat-messages");
@@ -2950,6 +3090,7 @@ window.backToRoom = function () {
 
  
 window.leaveRoom = async function () {
+  closeRoomMenu();
   const memberModal = document.getElementById("group-member-profile-modal");
   if (memberModal) memberModal.style.display = "none";
   try {
