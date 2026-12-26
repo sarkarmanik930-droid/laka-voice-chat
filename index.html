@@ -1130,7 +1130,7 @@ background:#171326;padding:15px;border-radius:15px;">
    <div class="home-user-avatar">🎙️</div>
    <div style="min-width:0"><div class="home-welcome-name" id="welcome">Welcome to LAKA!</div><div class="home-welcome-sub">Make friends, talk and share happiness.</div></div>
   </div>
-  <button id="signout-btn" onclick="logout()" style="display:none">Sign Out</button>
+  
  </section>
 <div class="home-section-heading"><h2>Voice Rooms</h2><small>Tap a room to join</small></div>
 <div id="dynamic-rooms"></div>
@@ -1162,26 +1162,7 @@ background:#171326;padding:15px;border-radius:15px;">
 
 </div>
 
-<section id="friends-section" style="display:none;background:#ffffff12;padding:18px;border-radius:18px;margin-top:20px">
 
-  <h2>👤 My Profile</h2>
-  <div id="my-profile"></div>
-
-
- 
-
-
-
-
- 
-
-  <h2>📩 Friend Requests</h2>
-  <div id="friend-requests"></div>
-
-  <h2>❤️ My Friends</h2>
-  <div id="my-friends"></div>
-
-</section>
  <section id="create-room" style="display:none;background:#171326;padding:18px;border-radius:18px;margin-top:20px">
   <h2>Create Voice Room</h2>
 
@@ -1201,7 +1182,6 @@ background:#171326;padding:15px;border-radius:15px;">
   <button onclick="createVoiceRoom()">Create Room</button>
  </section>
 
- <div class="info">🌐 LAKA VOICE CHAT • GLOBAL COMMUNITY</div>
  <footer></footer>
 </main>
 
@@ -1239,6 +1219,26 @@ background:#171326;padding:15px;border-radius:15px;">
   <button class="me-menu-row" onclick="openMeFeature('Feedback')"><span class="me-menu-icon">✉️</span><span class="me-menu-label">Feedback</span><span class="me-chevron">›</span></button>
  </div>
 </section>
+<section id="settings-page" style="display:none;padding:18px 14px 110px;min-height:70vh;color:#fff">
+ <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+  <button onclick="closeSettingsPage()" aria-label="Back" style="border:0;border-radius:12px;background:#30254c;color:white;padding:10px 14px;font-size:20px">‹</button>
+  <h2 style="margin:0">Settings</h2>
+ </div>
+ <div style="background:#211a36;border:1px solid #59427d;border-radius:16px;padding:16px">
+  <h3 style="margin:0 0 8px">Account</h3>
+  <p style="color:#cbb8e8;font-size:13px;margin:0 0 16px">Manage your LAKA account session.</p>
+  <button onclick="confirmLogout()" style="width:100%;border:0;border-radius:12px;padding:15px;background:#b83258;color:#fff;font-weight:700;font-size:16px">↪ Log Out</button>
+ </div>
+</section>
+<div id="logout-confirm-modal" style="display:none;position:fixed;inset:0;z-index:20000;background:#000b;align-items:center;justify-content:center;padding:22px">
+ <div style="width:100%;max-width:340px;background:#211a36;border:1px solid #72539b;border-radius:18px;padding:20px;color:#fff;text-align:center">
+  <h3 style="margin:0 0 10px">Log Out?</h3><p style="color:#d6c9e8">Are you sure you want to log out of LAKA?</p>
+  <div style="display:flex;gap:10px;margin-top:18px">
+   <button onclick="closeLogoutConfirm()" style="flex:1;padding:12px;border:1px solid #8b78a8;border-radius:10px;background:transparent;color:#fff">Cancel</button>
+   <button onclick="performLogout()" style="flex:1;padding:12px;border:0;border-radius:10px;background:#b83258;color:#fff;font-weight:700">Log Out</button>
+  </div>
+ </div>
+</div>
 <div id="me-edit-modal">
  <div id="me-edit-card">
   <h2 style="margin:0 0 12px">Edit Profile</h2>
@@ -2101,13 +2101,6 @@ onAuthStateChanged(auth, async (user) => {
       setupScreen.style.display = "none";
     }
 
-    if (friendsSection) {
-      friendsSection.style.display = "none";
-    }
-
-    if (signoutButton) {
-      signoutButton.style.display = "inline-block";
-    }
 
     try {
       const profileSnap = await prepareAccountProfile(user);
@@ -2158,9 +2151,6 @@ onAuthStateChanged(auth, async (user) => {
           homeScreen.classList.remove("room-hidden");
         }
 
-        if (friendsSection) {
-          friendsSection.style.display = "block";
-        }
 
         if (welcome) {
           welcome.textContent =
@@ -2249,14 +2239,20 @@ window.phoneLogin = async function () {
 
 window.logout = async function () {
   try {
-    if (liveRoom) {
+    // রুমে থাকলে আগে নিজের সিট ছেড়ে LiveKit সংযোগ বন্ধ হবে।
+    if (liveRoom && typeof window.leaveRoom === "function") {
+      await window.leaveRoom();
+    } else if (liveRoom) {
       await liveRoom.disconnect();
       liveRoom = null;
     }
     await signOut(auth);
+    const settings=document.getElementById("settings-page");
+    if(settings) settings.style.display="none";
     showStatus("লগআউট হয়েছে।");
   } catch (error) {
     showStatus("লগআউট সমস্যা: " + error.message);
+    alert("Log Out failed: " + error.message);
   }
 };
 
@@ -2403,19 +2399,10 @@ async function handleSeatTap(number) {
     return;
   }
 
-  // Owner/Admin-এর Lock/Unlock নিয়ন্ত্রণ
+  // Owner/Admin-এর জন্য approved icon-only Seat Control popup
   if (isOwnerOrAdmin && number !== 1) {
-    const choice = prompt(
-      "1 লিখুন = সিটে বসুন\n2 লিখুন = Lock/Unlock\nCancel = বাতিল"
-    );
-
-    if (choice === "2") {
-      const action = seat.locked ? "unlock" : "lock";
-      await updateSeat(number, action);
-      return;
-    }
-
-    if (choice !== "1") return;
+    showSeatControl(number);
+    return;
   }
 
   // Locked সিটে সাধারণ সদস্য বসতে পারবে না
@@ -2433,6 +2420,24 @@ async function handleSeatTap(number) {
   // অন্য সিটে বসা
   await updateSeat(number, "claim");
 }
+
+
+window.showSeatControl=function(number){
+ let modal=document.getElementById('seat-control-modal');
+ if(!modal){
+  modal=document.createElement('div');modal.id='seat-control-modal';
+  modal.style.cssText='position:fixed;inset:0;z-index:25000;background:#0009;display:flex;align-items:center;justify-content:center';
+  modal.innerHTML='<div style="display:flex;flex-direction:column;gap:12px;padding:16px;background:#201936;border:1px solid #654b88;border-radius:20px;box-shadow:0 12px 40px #0009"><button id="seat-control-mic" aria-label="Go on Mic" style="width:58px;height:58px;border:0;border-radius:15px;background:#16a765;color:white;font-size:27px">🎙</button><button id="seat-control-lock" aria-label="Lock or Unlock seat" style="width:58px;height:58px;border:0;border-radius:15px;background:#e69a20;color:white;font-size:27px">🔒</button><button id="seat-control-cancel" aria-label="Cancel" style="width:58px;height:58px;border:0;border-radius:15px;background:#d83d54;color:white;font-size:27px">✕</button></div>';
+  document.body.appendChild(modal);
+ }
+ const seat=seatData[number];
+ const lockButton=modal.querySelector('#seat-control-lock');
+ lockButton.textContent=seat&&seat.locked?'🔓':'🔒';
+ modal.style.display='flex';
+ modal.querySelector('#seat-control-cancel').onclick=()=>{modal.style.display='none';};
+ lockButton.onclick=async()=>{try{await updateSeat(number,seat&&seat.locked?'unlock':'lock');modal.style.display='none';}catch(e){showStatus('Seat control: '+e.message);}};
+ modal.querySelector('#seat-control-mic').onclick=async()=>{try{await updateSeat(number,'claim');modal.style.display='none';await window.toggleMic();}catch(e){showStatus('Seat control: '+e.message);}};
+};
 
 async function updateSeat(number, action) {
   const user = auth.currentUser;
@@ -3048,12 +3053,29 @@ window.unlockRoomPrivate = async function () {
 window.showAppTab = function(tab){
  const main=document.querySelector('#home-screen main');
  const me=document.getElementById('me-page');
+ const settings=document.getElementById('settings-page');
  if(main) main.style.display=tab==='Me'?'none':'block';
  if(me) me.style.display=tab==='Me'?'block':'none';
+ if(settings) settings.style.display='none';
  document.querySelectorAll('nav button[data-app-tab]').forEach(b=>b.classList.toggle('active',b.dataset.appTab===tab));
  if(tab==='Me') loadMePage();
  if(tab==='Discover'||tab==='Event'||tab==='Message') alert(tab+' page is not connected yet.');
 };
+window.openSettingsPage=function(){
+ const main=document.querySelector('#home-screen main');
+ const me=document.getElementById('me-page');
+ const settings=document.getElementById('settings-page');
+ if(main) main.style.display='none'; if(me) me.style.display='none';
+ if(settings) settings.style.display='block';
+};
+window.closeSettingsPage=function(){
+ const settings=document.getElementById('settings-page'); if(settings) settings.style.display='none';
+ const me=document.getElementById('me-page'); if(me) me.style.display='block';
+ loadMePage();
+};
+window.confirmLogout=function(){const modal=document.getElementById('logout-confirm-modal');if(modal)modal.style.display='flex';};
+window.closeLogoutConfirm=function(){const modal=document.getElementById('logout-confirm-modal');if(modal)modal.style.display='none';};
+window.performLogout=async function(){closeLogoutConfirm();await window.logout();};
 window.loadMePage=async function(){
  const user=auth.currentUser;if(!user)return;
  try{
@@ -3113,8 +3135,9 @@ window.openMeStat=function(which){
  alert('Intimacy details are not connected yet.');
 };
 window.openMeFeature=function(which){
- if(which==='Friends'){window.showAppTab('Home');setTimeout(()=>{const f=document.getElementById('friends-section');if(f)f.scrollIntoView({behavior:'smooth'});},100);return;}
- alert(which+' is shown here, but its service/backend is not connected yet.');
+ if(which==='Settings'){window.openSettingsPage();return;}
+ if(which==='Friends'){window.showAppTab('Home');openSearch();return;}
+ alert(which+' service is not connected yet.');
 };
 
 </script>
