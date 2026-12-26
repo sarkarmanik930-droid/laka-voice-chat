@@ -446,7 +446,7 @@ nav button.active .nav-icon{
 
 #seat-grid {
  display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-columns:repeat(3,minmax(0,1fr));
  gap:20px 10px;
  margin:25px 0;
  text-align:center;
@@ -1295,6 +1295,26 @@ background:#171326;padding:15px;border-radius:15px;">
   <button onclick="unlockRoomPrivate()">🔓 Make Room Public</button>
 
 </div>
+<div id="laka-group-settings" style="display:none;background:#211832;border:1px solid #6d4c98;border-radius:16px;padding:14px;margin:12px 0;color:#fff">
+  <div id="group-settings-home">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><strong style="font-size:18px">Group Settings</strong><span style="margin-left:auto;color:#cbb8e8;font-size:11px">OWNER ONLY</span></div>
+    <div style="margin-bottom:10px"><input id="gs-group-photo" type="file" accept="image/*" style="display:none" onchange="changeGroupPhoto(event)"><button class="setting-save" onclick="document.getElementById('gs-group-photo').click()">📷 Change Group Profile Picture</button></div>
+    <div class="group-settings-list">
+      <button onclick="openGroupSetting('name')">✏️　Change Group Name <span>›</span></button>
+      <button onclick="openGroupSetting('description')">📝　Group Description <span>›</span></button>
+      <button onclick="openGroupSetting('history')">🕘　Group History <span>›</span></button>
+      <button onclick="openGroupSetting('privacy')">🔒　Privacy &amp; Password <span>›</span></button>
+      <button onclick="openGroupSetting('members')">👥　Group Members <span>›</span></button>
+      <button onclick="openGroupSetting('admins')">🛡️　Admin Management <span>›</span></button>
+      <button onclick="openGroupSetting('blocked')">🚫　Blocked Members <span>›</span></button>
+    </div>
+  </div>
+  <div id="group-settings-detail" style="display:none">
+    <button onclick="backGroupSettings()" style="border:0;border-radius:9px;padding:8px 12px;background:#493365;color:#fff;margin-bottom:12px">‹ Back</button>
+    <h3 id="group-setting-title" style="margin:0 0 12px"></h3>
+    <div id="group-setting-content"></div>
+  </div>
+</div>
   <div id="room-menu" style="display:none;background:#30254c;padding:12px;border-radius:12px">
     <button onclick="shareRoom()">Share Room</button>
     <button onclick="leaveRoom()">Leave Room</button>
@@ -1511,6 +1531,15 @@ function openSearch(){
 
 
  
+
+
+<style>
+#laka-group-settings .group-settings-list{display:flex;flex-direction:column;gap:8px}
+#laka-group-settings .group-settings-list button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 12px;border:1px solid #55406f;border-radius:11px;background:#302347;color:#fff;text-align:left;font-size:14px}
+#laka-group-settings input,#laka-group-settings textarea{box-sizing:border-box;width:100%;margin:7px 0;padding:12px;border:1px solid #76569b;border-radius:10px;background:#171126;color:#fff}
+#laka-group-settings .setting-save{width:100%;padding:12px;border:0;border-radius:10px;background:#8658ef;color:white;font-weight:700;margin-top:8px}
+#laka-group-settings .setting-row{padding:10px;border-bottom:1px solid #ffffff20;font-size:13px;overflow-wrap:anywhere}
+</style>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -2036,9 +2065,8 @@ function startLakaRoomsFeed(){
   const seenRoomKeys=new Set();
   for(const roomDoc of roomDocs){
    const data=roomDoc.data()||{};
-   const roomKey=((data.name||"Voice Room").trim().toLocaleLowerCase())+"::"+(data.createdBy||"");
-   if(seenRoomKeys.has(roomKey)) continue;
-   seenRoomKeys.add(roomKey);
+   // Only rooms created by the new LAKA Group System are visible.
+   if(data.groupSystemVersion !== 2 || data.isOpen !== true) continue;
    const card=document.createElement("div");card.className="room";card.style.cursor="pointer";
    card.setAttribute("role","button");card.tabIndex=0;
    const photoWrap=document.createElement("div");photoWrap.className="room-photo-wrap";
@@ -2311,7 +2339,13 @@ function renderRoomSeats() {
     if (!button) continue;
 
     const seat = seatData[i];
-    if (!seat) continue;
+    if (!seat) {
+      const emptyIcon=button.querySelector(".seat-icon"),emptyName=button.querySelector(".seat-name");
+      if(emptyIcon)emptyIcon.innerHTML='<span class="avatar">'+(i===1?'👑':'👤')+'</span>';
+      if(emptyName)emptyName.textContent=i===1?'HOST':'Seat '+i;
+      button.classList.toggle("locked",false);
+      continue;
+    }
 
     const icon = button.querySelector(".seat-icon");
     const name = button.querySelector(".seat-name");
@@ -2502,11 +2536,11 @@ async function updateSeat(number, action) {
   if (!user || !roomId) return;
   const roomRef = doc(db, "rooms", roomId);
   const seatRefs = Array.from({length:12}, (_,i) => doc(db,"rooms",roomId,"seats",String(i+1)));
-  const profileSnap = await getDoc(doc(db,"users",user.uid));
-  const profile = profileSnap.exists() ? profileSnap.data() : {};
-  const appName = profile.name || "LAKA Member";
-  const appPhoto = profile.photoURL || "";
   try {
+    const profileSnap = await getDoc(doc(db,"users",user.uid));
+    const profile = profileSnap.exists() ? profileSnap.data() : {};
+    const appName = profile.name || "LAKA Member";
+    const appPhoto = profile.photoURL || profile.profilePicture || "";
     await runTransaction(db, async (transaction) => {
       const roomSnap = await transaction.get(roomRef);
       const seatSnaps = [];
@@ -2536,7 +2570,7 @@ async function updateSeat(number, action) {
       }
     });
     showStatus("Seat আপডেট হয়েছে।");
-  } catch (error) { showStatus("Seat সমস্যা: " + error.message); }
+  } catch (error) { showStatus("Seat সমস্যা: " + error.message); throw error; }
 }
 
 window.toggleMicOff = async function () {
@@ -2605,8 +2639,12 @@ if (roomId) {
   const roomRef = doc(db, "rooms", roomId);
   const roomSnap = await getDoc(roomRef);
 
-  if (!roomSnap.exists() || roomSnap.data().isOpen !== true) {
-    throw new Error("রুমটি পাওয়া যায়নি বা বন্ধ আছে।");
+  if (!roomSnap.exists() || roomSnap.data().isOpen !== true || roomSnap.data().groupSystemVersion !== 2) {
+    throw new Error("এই Group নতুন LAKA Group System-এর নয়, অথবা বন্ধ আছে।");
+  }
+
+  if ((roomSnap.data().blockedUids || []).includes(auth.currentUser.uid)) {
+    throw new Error("এই Group-এর Owner আপনাকে Block করেছেন।");
   }
 
   if (roomSnap.data().isPrivate === true) {
@@ -2858,7 +2896,58 @@ window.leaveRoom = async function () {
 };
 
 
- window.createVoiceRoom = async function() {
+ const groupSettingLabels={name:"Change Group Name",description:"Group Description",history:"Group History",privacy:"Privacy & Password",members:"Group Members",admins:"Admin Management",blocked:"Blocked Members"};
+async function groupOwnerContext(){
+ const user=auth.currentUser, id=window.currentRoomId;
+ if(!user||!id) throw new Error("Group-এ প্রবেশ করুন।");
+ const ref=doc(db,"rooms",id), snap=await getDoc(ref);
+ if(!snap.exists()) throw new Error("Group পাওয়া যায়নি।");
+ if(snap.data().createdBy!==user.uid) throw new Error("শুধু Group Owner এই সেটিংস পরিবর্তন করতে পারবেন।");
+ return {user,id,ref,data:snap.data()};
+}
+async function writeGroupHistory(ctx,action,details){
+ await addDoc(collection(db,"rooms",ctx.id,"groupHistory"),{action,details,actorUid:ctx.user.uid,actorName:(await getDoc(doc(db,"users",ctx.user.uid))).data()?.name||"Owner",createdAt:serverTimestamp()});
+}
+window.openGroupSetting=async function(key){
+ try{
+  const ctx=await groupOwnerContext();
+  document.getElementById("group-settings-home").style.display="none";
+  document.getElementById("group-settings-detail").style.display="block";
+  document.getElementById("group-setting-title").textContent=groupSettingLabels[key]||"Group Setting";
+  const box=document.getElementById("group-setting-content"); box.innerHTML="";
+  const add=(html)=>box.insertAdjacentHTML("beforeend",html);
+  if(key==="name"){
+   add(`<label>Group Name</label><input id="gs-name" maxlength="40" value="${String(ctx.data.name||"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}"><button class="setting-save" onclick="saveGroupField('name','gs-name')">Save Group Name</button>`);
+  }else if(key==="description"){
+   add(`<label>Group Description</label><textarea id="gs-description" rows="4" maxlength="300">${String(ctx.data.description||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</textarea><button class="setting-save" onclick="saveGroupField('description','gs-description')">Save Description</button>`);
+  }else if(key==="history"){
+   const snap=await getDocs(query(collection(db,"rooms",ctx.id,"groupHistory")));
+   if(snap.empty) add('<div class="setting-row">No group history yet.</div>');
+   snap.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0)).forEach(d=>{const x=d.data();add(`<div class="setting-row"><b>${String(x.action||"Update")}</b><br>${String(x.details||"")}<br><small>${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString():"Pending time"} · ${String(x.actorName||"Owner")}</small></div>`);});
+  }else if(key==="privacy"){
+   add(`<label>Room Access</label><select id="gs-private" style="width:100%;padding:12px;background:#171126;color:white;border-radius:10px"><option value="false" ${ctx.data.isPrivate?"":"selected"}>Public</option><option value="true" ${ctx.data.isPrivate?"selected":""}>Private (PIN required)</option></select><label>New PIN (4–8 digits)</label><input id="gs-pin" inputmode="numeric" maxlength="8" type="password" placeholder="Leave blank to keep current PIN"><button class="setting-save" onclick="saveGroupPrivacy()">Save Privacy</button>`);
+  }else if(key==="members"){
+   const seats=await getDocs(collection(db,"rooms",ctx.id,"seats"));
+   const ids=new Set(); seats.forEach(d=>{const uid=d.data().occupiedBy;if(uid)ids.add(uid)}); ids.add(ctx.data.createdBy);
+   for(const uid of ids){const us=await getDoc(doc(db,"users",uid));const u=us.exists()?us.data():{};const role=uid===ctx.data.createdBy?"Owner":(ctx.data.adminUids||[]).includes(uid)?"Admin":"Member";add(`<div class="setting-row"><b>${String(u.name||"LAKA Member")}</b><br>${role}</div>`);}
+  }else if(key==="admins"){
+   add('<p>Add or remove Admin using the member Public UID is not supported here; enter the member Firebase UID.</p><input id="gs-admin-uid" placeholder="Member Firebase UID"><button class="setting-save" onclick="changeGroupAdmin(true)">Add Admin</button><button class="setting-save" style="background:#a73553" onclick="changeGroupAdmin(false)">Remove Admin</button>');
+   (ctx.data.adminUids||[]).forEach(uid=>add(`<div class="setting-row">Admin: ${String(uid)}</div>`));
+  }else if(key==="blocked"){
+   add('<input id="gs-block-uid" placeholder="Member Firebase UID"><button class="setting-save" onclick="changeBlockedMember(true)">Block Member</button>');
+   (ctx.data.blockedUids||[]).forEach(uid=>add(`<div class="setting-row">${String(uid)} <button onclick="unblockGroupMember('${String(uid).replace(/'/g,"\\'")}')">Unblock</button></div>`));
+  }
+ }catch(e){showStatus(e.message);}
+};
+window.backGroupSettings=function(){document.getElementById("group-settings-detail").style.display="none";document.getElementById("group-settings-home").style.display="block";};
+window.saveGroupField=async function(field,inputId){try{const ctx=await groupOwnerContext();const value=document.getElementById(inputId).value.trim();if(!value)throw new Error("খালি রাখা যাবে না।");await updateDoc(ctx.ref,{[field]:value,updatedAt:serverTimestamp()});await writeGroupHistory(ctx,groupSettingLabels[field],"Updated to: "+value);if(field==="name")document.getElementById("current-room").textContent=value;showStatus("Group information saved.");}catch(e){showStatus("Save failed: "+e.message);}};
+window.saveGroupPrivacy=async function(){try{const ctx=await groupOwnerContext();const isPrivate=document.getElementById("gs-private").value==="true",pin=document.getElementById("gs-pin").value.trim();const idToken=await ctx.user.getIdToken();if(isPrivate){if(!/^\d{4,8}$/.test(pin))throw new Error("Private করতে নতুন ৪–৮ সংখ্যার PIN দিন।");const response=await fetch(TOKEN_SERVER+"/set-room-pin",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({roomId:ctx.id,pin})});const result=await response.json();if(!response.ok)throw new Error(result.error||"PIN save করা যায়নি।");await updateDoc(ctx.ref,{isPrivate:true,updatedAt:serverTimestamp()});}else{await updateDoc(ctx.ref,{isPrivate:false,updatedAt:serverTimestamp()});const response=await fetch(TOKEN_SERVER+"/clear-room-pin",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({roomId:ctx.id})});const result=await response.json();if(!response.ok)throw new Error(result.error||"PIN clear করা যায়নি।");}await writeGroupHistory(ctx,"Privacy & Password",isPrivate?"Private access enabled":"Public access enabled");showStatus("Privacy settings saved.");}catch(e){showStatus(e.message);}};
+window.changeGroupPhoto=async function(event){try{const ctx=await groupOwnerContext(),file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/"))throw new Error("Image file নির্বাচন করুন।");if(file.size>5*1024*1024)throw new Error("ছবি ৫ MB-এর কম হতে হবে।");const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error("ছবি পড়া যায়নি।"));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error("ছবি খোলা যায়নি।"));image.onload=()=>{const scale=Math.min(1,420/Math.max(image.width,image.height)),canvas=document.createElement("canvas");canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",0.55));};image.src=reader.result;};reader.readAsDataURL(file);});await updateDoc(ctx.ref,{photoURL:dataUrl,updatedAt:serverTimestamp()});await writeGroupHistory(ctx,"Group Profile Picture","Group picture changed");showStatus("Group picture updated.");}catch(e){showStatus(e.message);}finally{event.target.value="";}};
+window.changeGroupAdmin=async function(add){try{const ctx=await groupOwnerContext(),uid=document.getElementById("gs-admin-uid").value.trim();if(!uid||uid===ctx.user.uid)throw new Error("Valid member UID লিখুন।");const admins=[...(ctx.data.adminUids||[])],next=add?[...new Set([...admins,uid])]:admins.filter(x=>x!==uid);await updateDoc(ctx.ref,{adminUids:next,updatedAt:serverTimestamp()});await writeGroupHistory(ctx,"Admin Management",(add?"Added admin: ":"Removed admin: ")+uid);openGroupSetting("admins");}catch(e){showStatus(e.message);}};
+window.changeBlockedMember=async function(block){try{const ctx=await groupOwnerContext(),uid=document.getElementById("gs-block-uid").value.trim();if(!uid||uid===ctx.user.uid)throw new Error("Valid member UID লিখুন।");const list=[...(ctx.data.blockedUids||[])];if(block&&!list.includes(uid))list.push(uid);await updateDoc(ctx.ref,{blockedUids:list,updatedAt:serverTimestamp()});await writeGroupHistory(ctx,"Blocked Members",(block?"Blocked: ":"Unblocked: ")+uid);openGroupSetting("blocked");}catch(e){showStatus(e.message);}};
+window.unblockGroupMember=async function(uid){try{const ctx=await groupOwnerContext();await updateDoc(ctx.ref,{blockedUids:(ctx.data.blockedUids||[]).filter(x=>x!==uid),updatedAt:serverTimestamp()});await writeGroupHistory(ctx,"Blocked Members","Unblocked: "+uid);openGroupSetting("blocked");}catch(e){showStatus(e.message);}};
+
+window.createVoiceRoom = async function() {
   try {
     const user = auth.currentUser;
 
@@ -2903,6 +2992,10 @@ window.leaveRoom = async function () {
       adminUids: [],
       seatCount: 12,
       photoURL: roomPhotoURL,
+      groupSystemVersion: 2,
+      groupSystem: "LAKA_GROUP_V2",
+      groupHistoryEnabled: true,
+      blockedUids: [],
 isOpen: true,
 isPrivate: false,
 createdAt: serverTimestamp()
@@ -2948,36 +3041,13 @@ createdAt: serverTimestamp()
 // শুধু Room Owner-এর Settings খুলবে
 window.toggleOwnerRoomSettings = async function () {
   try {
-    const roomId = window.currentRoomId;
-    const user = auth.currentUser;
-
-    if (!roomId || !user) {
-      alert("রুমে লগইন করে প্রবেশ করুন।");
-      return;
-    }
-
-    const roomSnap = await getDoc(doc(db, "rooms", roomId));
-
-    if (!roomSnap.exists()) {
-      alert("রুম পাওয়া যায়নি।");
-      return;
-    }
-
-    if (roomSnap.data().createdBy !== user.uid) {
-      alert("শুধু Room Owner Settings ব্যবহার করতে পারবেন।");
-      return;
-    }
-
-    const panel = document.getElementById("owner-room-settings");
-
-    if (panel) {
-      panel.style.display =
-        panel.style.display === "none" ? "block" : "none";
-    }
-
-  } catch (error) {
-    alert("Settings সমস্যা: " + error.message);
-  }
+    const roomId=window.currentRoomId,user=auth.currentUser;
+    if(!roomId||!user)return;
+    const roomSnap=await getDoc(doc(db,"rooms",roomId));
+    if(!roomSnap.exists()||roomSnap.data().createdBy!==user.uid){showStatus("Group Settings শুধু Owner ব্যবহার করতে পারবেন।");return;}
+    const panel=document.getElementById("laka-group-settings");
+    if(panel)panel.style.display=panel.style.display==="none"?"block":"none";
+  }catch(error){showStatus("Group Settings: "+error.message);}
 };
 
 
@@ -3190,7 +3260,16 @@ window.saveMeProfile=async function(){
  if(typeof basicNameCheck==='function'){const err=basicNameCheck(name);if(err)return alert(err);}
  try{
   const ref=doc(db,'users',user.uid);const update={name,updatedAt:serverTimestamp()};if(window.mePendingPhoto)update.photoURL=window.mePendingPhoto;
-  await updateDoc(ref,update);window.mePendingPhoto='';closeMeEdit();await loadMePage();await loadMyProfile(user);alert('Profile updated!');
+  await updateDoc(ref,update);
+  // If the user is currently seated, update their seat nickname/photo immediately.
+  if(window.currentRoomId && mySeatNumber!==null){
+   await updateDoc(doc(db,"rooms",window.currentRoomId,"seats",String(mySeatNumber)),{
+    occupantName:name,
+    occupantPhotoURL:update.photoURL || (await getDoc(ref)).data()?.photoURL || "",
+    updatedAt:serverTimestamp()
+   });
+  }
+  window.mePendingPhoto='';closeMeEdit();await loadMePage();await loadMyProfile(user);alert('Profile updated!');
  }catch(e){alert('Could not update profile: '+e.message);}
 };
 window.openMeStat=function(which){
