@@ -2135,18 +2135,94 @@ function startLakaRoomsFeed(){
    const titleRow=document.createElement("div");titleRow.style.cssText="display:flex;align-items:center;gap:6px;padding:5px 4px 0;min-width:0";
    const title=document.createElement("strong");title.className="room-title";title.textContent=data.name||"Voice Room";title.style.cssText="flex:1;min-width:0;cursor:pointer";
    title.title="View Group Members";
-   title.addEventListener("click",e=>{e.stopPropagation();window.join(data.name||"Voice Room",roomDoc.id).then(()=>setTimeout(()=>window.openCurrentGroupActions(),500));});
-   titleRow.append(title);card.append(photoWrap,titleRow);
-   if(data.createdBy){
-    try{const ownerSnap=await getDoc(doc(db,"users",data.createdBy));if(ownerSnap.exists()){
-      const owner=ownerSnap.data()||{};ownerName.textContent=owner.name||"Room Owner";
-      const avatarUrl=owner.photoURL||owner.profilePicture||owner.photoUrl||"";
-      if(avatarUrl){ownerAvatar.textContent="";const avatar=document.createElement("img");avatar.src=avatarUrl;avatar.alt="Owner";ownerAvatar.append(avatar);}
-    }}catch(err){console.warn("Owner profile unavailable",err);}
+titleRow.append(title);
+card.append(photoWrap,titleRow);
+
+const enter=document.createElement("button");
+enter.type="button";
+enter.textContent="Enter Group";
+enter.style.cssText="width:100%;padding:11px;margin-top:10px;border:0;border-radius:12px;background:#8658ef;color:white;font-weight:bold;cursor:pointer";
+card.append(enter);
+
+let joining=false;
+
+const enterGroup=async()=>{
+ if(joining)return;
+ if(typeof window.join!=="function"){
+  showStatus("Group entry is not ready. Please reload.");
+  return;
+ }
+
+ joining=true;
+ enter.disabled=true;
+ enter.textContent="Connecting...";
+ showStatus("Connecting to group...");
+
+ try{
+  await window.join(data.name||"Voice Room",roomDoc.id);
+ }catch(err){
+  console.error("Group entry failed:",err);
+  showStatus("Could not enter group: "+err.message);
+ }finally{
+  joining=false;
+  enter.disabled=false;
+  enter.textContent="Enter Group";
+ }
+};
+
+enter.addEventListener("click",e=>{
+ e.stopPropagation();
+ enterGroup();
+});
+
+card.addEventListener("click",e=>{
+ if(e.target.closest("button")||e.target===title)return;
+ enterGroup();
+});
+
+card.addEventListener("keydown",e=>{
+ if(e.key==="Enter"||e.key===" "){
+  e.preventDefault();
+  enterGroup();
+ }
+});
+
+title.addEventListener("click",async e=>{
+ e.stopPropagation();
+ await enterGroup();
+ if(window.currentRoomId===roomDoc.id){
+  setTimeout(()=>{
+   if(typeof window.openCurrentGroupActions==="function"){
+    window.openCurrentGroupActions();
    }
-   const enter=()=>window.join(data.name||"Voice Room",roomDoc.id);
-   card.addEventListener("click",enter);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enter();}});
-   holder.append(card);
+  },500);
+ }
+});
+
+holder.append(card);
+
+if(data.createdBy){
+ try{
+  const ownerSnap=await getDoc(doc(db,"users",data.createdBy));
+  if(ownerSnap.exists()){
+   const owner=ownerSnap.data()||{};
+   ownerName.textContent=owner.name||"Room Owner";
+   const avatarUrl=owner.photoURL||owner.profilePicture||owner.photoUrl||"";
+   if(avatarUrl){
+    ownerAvatar.textContent="";
+    const avatar=document.createElement("img");
+    avatar.src=avatarUrl;
+    avatar.alt="Owner";
+    ownerAvatar.append(avatar);
+   }
+  }
+ }catch(err){
+  console.warn("Owner profile unavailable",err);
+ }
+}
+
+
+   
   }
  },(error)=>console.error("Room feed error:",error));
 }
